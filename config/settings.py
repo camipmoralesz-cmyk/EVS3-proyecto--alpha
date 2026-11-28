@@ -29,7 +29,11 @@ if not SECRET_KEY:
     SECRET_KEY = 'django-insecure-q#8)f4^j&u1k&ul-q&=t@s8deoml=lw9!(r2@ev)$2^7yvl^^@'
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if h.strip()]
-
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',')
+    if origin.strip()
+]
 
 # 1. Registrar apps
 
