@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Registro de Accesos | FYAG Logística{% endblock %}
+{% block header_title %}Registro de Accesos al Sistema{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-white mb-1">Registro de Accesos al Sistema</h1>
+            <p class="text-secondary mb-0">Control de seguridad sobre inicios de sesión exitosos e intentos fallidos.</p>
+        </div>
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i> Auditoría de Autenticación
+        </span>
+    </div>
+
+    <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0">
+                    <thead>
+                        <tr class="text-secondary small text-uppercase">
+                            <th class="ps-3">Fecha y Hora</th>
+                            <th>Usuario Intentado</th>
+                            <th>Estado</th>
+                            <th>Dirección IP</th>
+                            <th class="pe-3">Navegador / Dispositivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                            <tr class="{% if not log.exitoso %}bg-danger bg-opacity-10{% endif %}">
+                                <td class="ps-3 text-nowrap small text-secondary">{{ log.fecha_hora|date:"d/m/Y H:i:s" }}</td>
+                                <td class="fw-semibold text-white">
+                                    <i class="bi bi-person-badge text-info me-1"></i>{{ log.username_intentado }}
+                                </td>
+                                <td class="text-nowrap">
+                                    {% if log.exitoso %}
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle me-1"></i>Acceso Exitoso
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="bi bi-exclamation-octagon me-1"></i>Intento Fallido
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td><code>{{ log.ip_origen|default:"-" }}</code></td>
+                                <td class="pe-3">
+                                    <small class="text-secondary d-inline-block text-truncate" style="max-width: 420px;" title="{{ log.user_agent }}">
+                                        {{ log.user_agent }}
+                                    </small>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-secondary">
+                                    <i class="bi bi-door-closed fs-2 d-block mb-2 opacity-50"></i>
+                                    No hay registros de acceso almacenados todavía.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

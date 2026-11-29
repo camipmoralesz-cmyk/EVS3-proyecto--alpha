@@ -5,37 +5,49 @@
 
 {% block content %}
 <div class="container-fluid px-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h1 class="h3 fw-bold text-white mb-1">Aprobación de Inventarios Físicos y de Obra</h1>
             <p class="text-secondary mb-0">Facultad exclusiva de Gerencia: validación de cuadraturas de bodega central e inventarios en obras.</p>
         </div>
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i> Firma Gerencial Habilitada
+        </span>
     </div>
 
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'success' }}{% endif %} alert-dismissible fade show" role="alert">
                 <i class="bi bi-check-circle-fill me-2"></i>{{ message }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}
     {% endif %}
 
-    <div class="row g-4">
-        <div class="col-lg-8">
-            <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
+    <!-- FILA SUPERIOR: EXISTENCIAS A VISAR + FIRMA GERENCIAL -->
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-8">
+            <div class="card border-secondary border-opacity-25 h-100" style="background-color: #1a1d21;">
                 <div class="card-body">
-                    <h5 class="card-title text-info fw-bold mb-3">Estado Actual de Existencias a Visar</h5>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title text-info fw-bold mb-0">
+                            <i class="bi bi-list-check me-2"></i>Estado Actual de Existencias a Visar
+                        </h5>
+                        <span class="badge bg-secondary bg-opacity-25 text-secondary">
+                            {{ articulos|length }} ítem{{ articulos|length|pluralize }}
+                        </span>
+                    </div>
+
                     <div class="table-responsive">
                         <table class="table table-dark table-hover align-middle mb-0">
                             <thead>
-                                <tr class="text-secondary small">
+                                <tr class="text-secondary small text-uppercase">
                                     <th>Código</th>
                                     <th>Artículo / Insumo</th>
                                     <th>Ubicación</th>
-                                    <th>Stock Sistema</th>
-                                    <th>Stock Mínimo</th>
-                                    <th>Conformidad</th>
+                                    <th class="text-center">Stock Sistema</th>
+                                    <th class="text-center">Stock Mínimo</th>
+                                    <th class="text-end">Conformidad</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -43,20 +55,28 @@
                                 <tr>
                                     <td><code>{{ art.codigo_interno }}</code></td>
                                     <td class="text-white fw-semibold">{{ art.nombre }}</td>
-                                    <td>{{ art.ubicacion_bodega|default:"Bodega Central" }}</td>
-                                    <td class="fw-bold">{{ art.stock_actual }}</td>
-                                    <td>{{ art.stock_minimo }}</td>
-                                    <td>
+                                    <td class="small text-secondary">{{ art.ubicacion_bodega|default:"Bodega Central" }}</td>
+                                    <td class="text-center fw-bold text-white">{{ art.stock_actual }}</td>
+                                    <td class="text-center text-secondary">{{ art.stock_minimo }}</td>
+                                    <td class="text-end text-nowrap">
                                         {% if art.stock_actual <= art.stock_minimo %}
-                                            <span class="badge bg-warning text-dark">Revisar Reposición</span>
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-exclamation-triangle me-1"></i>Revisar Reposición
+                                            </span>
                                         {% else %}
-                                            <span class="badge bg-success">Cuadrado</span>
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-lg me-1"></i>Cuadrado
+                                            </span>
                                         {% endif %}
                                     </td>
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="6" class="text-center text-secondary py-4">Sin artículos para revisar.</td>
+                                    <td colspan="6" class="text-center text-secondary py-5">
+                                        <i class="bi bi-clipboard-check fs-2 text-info opacity-50 d-block mb-2"></i>
+                                        <div class="fw-semibold text-light">Sin artículos pendientes por revisar</div>
+                                        <small>Todas las existencias se encuentran cuadradas o sin observaciones activas.</small>
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -66,41 +86,55 @@
             </div>
         </div>
 
-        <div class="col-lg-4">
-            <div class="card border-info border-opacity-50" style="background-color: #1a1d21;">
-                <div class="card-body">
-                    <h5 class="card-title text-info fw-bold mb-3">
-                        <i class="bi bi-pen-fill me-2"></i>Firmar y Aprobar Inventario
-                    </h5>
-                    <p class="small text-secondary">
-                        Como Administrador General, tu aprobación certifica la toma de inventario físico o el cierre de materiales asignados a una obra sin alterar directamente el Kardex.
-                    </p>
-                    <form method="post">
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label class="form-label text-light small fw-semibold">Tipo de Revisión a Aprobar *</label>
-                            <select name="tipo_acta" class="form-select" required>
-                                {% for valor, etiqueta in tipos_acta %}
-                                <option value="{{ valor }}">{{ etiqueta }}</option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-light small fw-semibold">Observaciones de Gerencia *</label>
-                            <textarea name="observacion" rows="3" class="form-control" placeholder="Ej: Conteo físico verificado sin diferencias pendientes..." required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-success w-100 fw-semibold">
-                            <i class="bi bi-check2-all me-1"></i> Aprobar Oficialmente
-                        </button>
-                    </form>
+        <div class="col-12 col-lg-4">
+            <div class="card border-info border-opacity-50 h-100" style="background-color: #1a1d21;">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <h5 class="card-title text-info fw-bold mb-2">
+                            <i class="bi bi-pen-fill me-2"></i>Firmar y Aprobar Inventario
+                        </h5>
+                        <p class="small text-secondary mb-3">
+                            Como Administrador General, tu aprobación certifica la toma de inventario físico o el cierre de materiales asignados a una obra sin alterar directamente el Kardex.
+                        </p>
+
+                        <form method="post" id="formAprobarInventario">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label class="form-label text-light small fw-semibold">Tipo de Revisión a Aprobar *</label>
+                                <select name="tipo_acta" id="selectTipoActa" class="form-select" required>
+                                    {% for valor, etiqueta in tipos_acta %}
+                                    <option value="{{ valor }}">{{ etiqueta }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div id="ayudaTipoActa" class="form-text text-info small mt-1">
+                                    <i class="bi bi-info-circle me-1"></i>Se emitirá un acta auditada vinculada a tu sesión actual.
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-light small fw-semibold">Observaciones de Gerencia *</label>
+                                <textarea name="observacion" rows="3" class="form-control" placeholder="Ej: Conteo físico verificado sin diferencias pendientes..." required></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100 fw-semibold py-2"
+                                    onclick="return confirm('¿Confirmas la firma oficial de esta acta de inventario? Esta acción quedará registrada en la auditoría.');">
+                                <i class="bi bi-check2-all me-1"></i> Aprobar Oficialmente
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="border-top border-secondary border-opacity-25 pt-2 mt-3 text-secondary" style="font-size: 0.75rem;">
+                        <i class="bi bi-lock-fill text-info me-1"></i> Registro inmutable: el acta quedará asociada a <strong>{{ request.user.username }}</strong>.
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row g-4 mt-1">
-        <div class="col-lg-6">
-            <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
+    <!-- FILA INFERIOR: ÚLTIMAS ACTAS APROBADAS + SESIONES CERRADAS -->
+    <div class="row g-4">
+        <div class="col-12 col-lg-6">
+            <div class="card border-secondary border-opacity-25 h-100" style="background-color: #1a1d21;">
                 <div class="card-body">
                     <h5 class="card-title text-info fw-bold mb-3">
                         <i class="bi bi-archive me-2"></i>Últimas Actas Aprobadas
@@ -108,22 +142,27 @@
                     <div class="table-responsive">
                         <table class="table table-dark table-hover align-middle mb-0">
                             <thead>
-                                <tr class="text-secondary small">
+                                <tr class="text-secondary small text-uppercase">
                                     <th>N°</th>
                                     <th>Fecha</th>
                                     <th>Tipo</th>
                                     <th class="text-center">Visados</th>
                                     <th class="text-center">Críticos</th>
-                                    <th>Aprobado por</th>
+                                    <th class="text-end">Aprobado por</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for acta in actas_aprobadas %}
                                 <tr>
-                                    <td>#{{ acta.pk }}</td>
-                                    <td class="small">{{ acta.fecha_aprobacion|date:"d/m/Y H:i" }}</td>
-                                    <td class="small" title="{{ acta.observacion }}">{{ acta.get_tipo_acta_display }}</td>
-                                    <td class="text-center">{{ acta.total_articulos_visados }}</td>
+                                    <td><code>#{{ acta.pk }}</code></td>
+                                    <td class="small text-secondary text-nowrap">{{ acta.fecha_aprobacion|date:"d/m/Y H:i" }}</td>
+                                    <td class="small text-white" title="{{ acta.observacion }}">
+                                        {{ acta.get_tipo_acta_display }}
+                                        {% if acta.observacion %}
+                                            <i class="bi bi-chat-left-text text-info ms-1" title="{{ acta.observacion }}"></i>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center fw-semibold">{{ acta.total_articulos_visados }}</td>
                                     <td class="text-center">
                                         {% if acta.articulos_criticos_detectados %}
                                             <span class="badge bg-warning text-dark">{{ acta.articulos_criticos_detectados }}</span>
@@ -131,11 +170,16 @@
                                             <span class="badge bg-success">0</span>
                                         {% endif %}
                                     </td>
-                                    <td class="small">{{ acta.aprobado_por.get_full_name|default:acta.aprobado_por.username }}</td>
+                                    <td class="small text-end text-info text-nowrap">
+                                        {{ acta.aprobado_por.get_full_name|default:acta.aprobado_por.username }}
+                                    </td>
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="6" class="text-center text-secondary py-4">Aún no hay actas aprobadas.</td>
+                                    <td colspan="6" class="text-center text-secondary py-4">
+                                        <i class="bi bi-file-earmark-check fs-3 d-block mb-2 opacity-50"></i>
+                                        Aún no hay actas aprobadas.
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -145,8 +189,8 @@
             </div>
         </div>
 
-        <div class="col-lg-6">
-            <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
+        <div class="col-12 col-lg-6">
+            <div class="card border-secondary border-opacity-25 h-100" style="background-color: #1a1d21;">
                 <div class="card-body">
                     <h5 class="card-title text-info fw-bold mb-3">
                         <i class="bi bi-clipboard-data me-2"></i>Sesiones de Inventario Físico Cerradas
@@ -154,7 +198,7 @@
                     <div class="table-responsive">
                         <table class="table table-dark table-hover align-middle mb-0">
                             <thead>
-                                <tr class="text-secondary small">
+                                <tr class="text-secondary small text-uppercase">
                                     <th>N°</th>
                                     <th>Sector</th>
                                     <th>Abierta por</th>
@@ -166,18 +210,21 @@
                             <tbody>
                                 {% for sesion in sesiones_cerradas %}
                                 <tr>
-                                    <td>#{{ sesion.pk }}</td>
-                                    <td>{{ sesion.sector }}</td>
-                                    <td class="small">{{ sesion.abierta_por.username }}</td>
-                                    <td class="small">{{ sesion.cerrada_por.username|default:"-" }}</td>
-                                    <td class="small">{{ sesion.fecha_cierre|date:"d/m/Y H:i"|default:"-" }}</td>
-                                    <td class="text-end fw-semibold {% if sesion.valor_diferencia_total < 0 %}text-danger{% elif sesion.valor_diferencia_total > 0 %}text-success{% endif %}">
-                                        {{ sesion.valor_diferencia_total }}
+                                    <td><code>#{{ sesion.pk }}</code></td>
+                                    <td class="fw-semibold text-white">{{ sesion.sector }}</td>
+                                    <td class="small text-secondary">{{ sesion.abierta_por.username }}</td>
+                                    <td class="small text-info">{{ sesion.cerrada_por.username|default:"-" }}</td>
+                                    <td class="small text-secondary text-nowrap">{{ sesion.fecha_cierre|date:"d/m/Y H:i"|default:"-" }}</td>
+                                    <td class="text-end fw-semibold font-monospace {% if sesion.valor_diferencia_total < 0 %}text-danger{% elif sesion.valor_diferencia_total > 0 %}text-success{% else %}text-secondary{% endif %}">
+                                        ${{ sesion.valor_diferencia_total }}
                                     </td>
                                 </tr>
                                 {% empty %}
                                 <tr>
-                                    <td colspan="6" class="text-center text-secondary py-4">No hay sesiones de inventario cerradas.</td>
+                                    <td colspan="6" class="text-center text-secondary py-4">
+                                        <i class="bi bi-clipboard-x fs-3 d-block mb-2 opacity-50"></i>
+                                        No hay sesiones de inventario cerradas.
+                                    </td>
                                 </tr>
                                 {% endfor %}
                             </tbody>

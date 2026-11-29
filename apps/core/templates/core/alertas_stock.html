@@ -1,19 +1,25 @@
 {% extends 'core/base_admin.html' %}
 
 {% block title %}Alertas de Stock | FYAG Logística{% endblock %}
-{% block header_title %}Panel de Monitoreo de Stock Crítico {% endblock %}
+{% block header_title %}Panel de Monitoreo de Stock Crítico{% endblock %}
 
 {% block content %}
 <div class="container-fluid px-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h1 class="h3 fw-bold text-white mb-1">Panel de Alertas de Stock</h1>
             <p class="text-secondary mb-0">Supervisión gerencial de insumos bajo el umbral mínimo o en quiebre crítico.</p>
         </div>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'lista_restock' %}" class="btn btn-warning fw-semibold">
-                <i class="bi bi-arrow-repeat me-1"></i> Gestionar Restock
-            </a>
+            {% if 'bodega' in mis_roles %}
+                <a href="{% url 'lista_restock' %}" class="btn btn-warning fw-semibold">
+                    <i class="bi bi-arrow-repeat me-1"></i> Gestionar Restock
+                </a>
+            {% else %}
+                <a href="{% url 'lista_restock' %}" class="btn btn-outline-warning fw-semibold">
+                    <i class="bi bi-eye me-1"></i> Seguimiento Restock
+                </a>
+            {% endif %}
             <a href="{% url 'core:exportar_pdf' 'alertas' %}" target="_blank" class="btn btn-outline-info">
                 <i class="bi bi-file-earmark-pdf-fill me-1"></i> Generar Reporte PDF
             </a>
@@ -21,32 +27,47 @@
     </div>
 
     <div class="card border-danger border-opacity-50 mb-4" style="background-color: #1a1d21;">
-        <div class="card-header bg-danger text-white fw-bold">
-            <i class="bi bi-exclamation-triangle-fill me-2"></i>INSUMOS EN ESTADO DE ALERTA (REPOSICIÓN REQUERIDA)
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center fw-bold">
+            <span>
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>INSUMOS EN ESTADO DE ALERTA (REPOSICIÓN REQUERIDA)
+            </span>
+            <span class="badge bg-dark text-white">{{ articulos_alerta|length }}</span>
         </div>
         <div class="card-body">
             {% for art in articulos_alerta %}
-                <div class="d-flex justify-content-between align-items-center p-3 mb-2 rounded bg-dark border border-secondary">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 p-3 mb-2 rounded bg-dark border border-secondary">
                     <div class="d-flex align-items-center gap-3">
                         <i class="bi bi-exclamation-octagon-fill fs-2 {% if art.stock_actual == 0 %}text-danger{% else %}text-warning{% endif %}"></i>
                         <div>
-                            <h5 class="mb-0 text-white fw-bold">{{ art.nombre }} <small class="text-secondary">({{ art.codigo_interno }})</small></h5>
-                            <span class="text-light">Stock Actual: <strong class="text-danger">{{ art.stock_actual }}</strong> / Mínimo requerido: <strong>{{ art.stock_minimo }}</strong></span>
+                            <div class="d-flex align-items-center gap-2">
+                                <h5 class="mb-0 text-white fw-bold">{{ art.nombre }}</h5>
+                                <code>{{ art.codigo_interno }}</code>
+                                {% if art.stock_actual == 0 %}
+                                    <span class="badge bg-danger">Quiebre Total</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Bajo Mínimo</span>
+                                {% endif %}
+                            </div>
+                            <span class="text-light small">
+                                Stock Actual: <strong class="{% if art.stock_actual == 0 %}text-danger{% else %}text-warning{% endif %}">{{ art.stock_actual }}</strong>
+                                / Mínimo requerido: <strong>{{ art.stock_minimo }}</strong>
+                            </span>
                         </div>
                     </div>
                     <div class="d-flex gap-2">
-                        <a href="{% url 'core:auditoria_kardex' %}" class="btn btn-sm btn-outline-info">
+                        <a href="{% url 'core:auditoria_kardex' %}?q={{ art.codigo_interno }}" class="btn btn-sm btn-outline-info">
                             <i class="bi bi-search me-1"></i> Auditar Kardex
                         </a>
-                        <a href="{% url 'core:consulta_lectura' 'catalogo' %}" class="btn btn-sm btn-outline-light">
+                        <a href="{% url 'core:consulta_lectura' 'catalogo' %}?q={{ art.codigo_interno }}" class="btn btn-sm btn-outline-light">
                             Ver en Catálogo
                         </a>
                     </div>
                 </div>
             {% empty %}
-                <div class="text-center text-secondary py-4">
-                    <i class="bi bi-check-circle fs-2 text-success d-block mb-2"></i>
-                    Todos los insumos superan el stock mínimo configurado actualmente.
+                <div class="text-center text-secondary py-5">
+                    <i class="bi bi-check-circle fs-1 text-success d-block mb-2"></i>
+                    <div class="fw-semibold text-light">Sin alertas activas</div>
+                    <small>Todos los insumos superan el stock mínimo configurado actualmente.</small>
                 </div>
             {% endfor %}
         </div>

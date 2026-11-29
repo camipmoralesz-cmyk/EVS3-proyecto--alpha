@@ -4,14 +4,17 @@
 {% block header_title %}{{ titulo }}{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    {% include "finanzas/_nav.html" %}
-
+<div class="container-fluid px-0">
     <div class="row justify-content-center">
-        <div class="col-lg-8">
-            <div class="card border-secondary bg-dark bg-opacity-50 shadow-sm">
-                <div class="card-header border-secondary">
-                    <h1 class="h4 text-info mb-0"><i class="bi bi-cash-coin me-2"></i>{{ titulo }}</h1>
+        <div class="col-12 col-lg-7">
+            <div class="card border-secondary border-opacity-25 shadow-sm" style="background-color: #1a1d21;">
+                <div class="card-header border-secondary border-opacity-25 py-3 d-flex justify-content-between align-items-center">
+                    <h1 class="h4 fw-bold text-white mb-0">
+                        <i class="bi bi-cash-coin text-info me-2"></i>{{ titulo }}
+                    </h1>
+                    <a class="btn btn-sm btn-outline-secondary" href="{% url 'finanzas:pagos_lista' %}">
+                        <i class="bi bi-arrow-left me-1"></i> Volver a Pagos
+                    </a>
                 </div>
                 <div class="card-body p-4">
                     <form method="post" novalidate>
@@ -22,23 +25,35 @@
 
                         {% for field in formulario %}
                         <div class="mb-3">
-                            <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            <label class="form-label text-light small fw-semibold text-uppercase" for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
                             {{ field }}
+
                             {% if field.name == 'monto' %}
-                            <div class="form-text text-secondary">El total de pagos activos del documento no puede superar su monto neto.</div>
+                            <div id="previewMontoPago" class="form-text text-info fw-semibold font-monospace d-none"></div>
+                            <div class="form-text text-secondary">
+                                <i class="bi bi-info-circle me-1"></i>El total de pagos activos del documento no puede superar su monto neto.
+                            </div>
                             {% endif %}
+
                             {% if field.name == 'estado' %}
-                            <div class="form-text text-secondary">El saldo del panel se descuenta solo cuando el pago queda como Pagado.</div>
+                            <div class="form-text text-secondary">
+                                <i class="bi bi-shield-check text-success me-1"></i>El saldo del panel se descuenta solo cuando el pago queda como Pagado.
+                            </div>
                             {% endif %}
+
                             {% for error in field.errors %}
                             <div class="text-danger small mt-1">{{ error }}</div>
                             {% endfor %}
                         </div>
                         {% endfor %}
 
-                        <div class="d-flex justify-content-between">
-                            <a class="btn btn-outline-secondary" href="{% url 'finanzas:pagos_lista' %}">Cancelar</a>
-                            <button class="btn btn-primary" type="submit">
+                        <div class="d-flex justify-content-between align-items-center pt-3 mt-4 border-top border-secondary border-opacity-25">
+                            <a class="btn btn-outline-secondary" href="{% url 'finanzas:pagos_lista' %}">
+                                Cancelar
+                            </a>
+                            <button class="btn btn-primary fw-semibold px-4" type="submit">
                                 <i class="bi bi-check-lg me-1"></i> Guardar pago
                             </button>
                         </div>
@@ -48,4 +63,45 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Traducir placeholders por defecto de Django y aplicar estilo oscuro consistente
+    document.querySelectorAll('form select').forEach(function (sel) {
+        sel.classList.add('bg-dark', 'text-light', 'border-secondary');
+        if (sel.options.length > 0 && sel.options[0].text.includes('Select an option')) {
+            sel.options[0].text = '-- Seleccionar una opción --';
+        }
+    });
+
+    document.querySelectorAll('form input').forEach(function (inp) {
+        inp.classList.add('bg-dark', 'text-light', 'border-secondary');
+    });
+
+    // 2. Fecha de hoy por defecto si el campo viene vacío
+    const inpFecha = document.querySelector('input[name="fecha"]');
+    if (inpFecha && !inpFecha.value) {
+        inpFecha.value = new Date().toISOString().split('T')[0];
+    }
+
+    // 3. Previsualización con puntos CLP en vivo al escribir el monto
+    const inpMonto = document.querySelector('input[name="monto"]');
+    const lblPreview = document.getElementById('previewMontoPago');
+    if (inpMonto && lblPreview) {
+        function actualizarPreview() {
+            const val = parseFloat(inpMonto.value);
+            if (!isNaN(val) && val > 0) {
+                lblPreview.textContent = 'Monto a registrar: $' + Math.round(val).toLocaleString('es-CL') + ' CLP';
+                lblPreview.classList.remove('d-none');
+            } else {
+                lblPreview.classList.add('d-none');
+            }
+        }
+        inpMonto.addEventListener('input', actualizarPreview);
+        actualizarPreview();
+    }
+});
+</script>
 {% endblock %}
