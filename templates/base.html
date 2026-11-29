@@ -187,18 +187,9 @@
             </li>
             <li class="nav-item">
                 <a href="{% url 'core:auditoria_kardex' %}" class="nav-link {% if seccion_activa == 'auditoria' %}active{% else %}text-light{% endif %}">
-                    <i class="bi bi-shield-lock me-2"></i> Kardex
+                    <i class="bi bi-shield-lock me-2"></i> Auditoría y Kardex
                 </a>
             </li>
-            <li class="nav-item">
-                <a href="{% url 'auditoria:lista_cardex' %}" class="nav-link text-white {% if request.resolver_match.url_name == 'lista_cardex' %}active bg-primary fw-semibold{% endif %}">
-                    <i class="bi bi-journal-bookmark-fill me-2"></i> Cardex de Bodega
-                </a>
-            </li>
-            <li class="nav-item">
-                <a href="{% url 'core:aprobacion_inventarios' %}" class="nav-link {% if seccion_activa == 'aprobaciones' %}active{% else %}text-light{% endif %}">
-                    <i class="bi bi-clipboard2-check me-2"></i> Aprobar Inventarios
-                </a>
             </li>
             <li class="nav-item">
                 <a href="{% url 'core:alertas_stock' %}" class="nav-link {% if seccion_activa == 'alertas' %}active{% else %}text-light{% endif %}">
@@ -324,13 +315,9 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a href="{% url 'lista_articulos' %}" class="nav-link {% if seccion_activa == 'catalogo' %}active{% else %}text-light{% endif %}">
-                    <i class="bi bi-box-seam me-2"></i> Catálogo de Artículos
-                </a>
-            </li>
-            <li class="nav-item">
+                <li class="nav-item">
                 <a href="{% url 'core:auditoria_kardex' %}" class="nav-link {% if seccion_activa == 'auditoria' or seccion_activa == 'kardex' %}active{% else %}text-light{% endif %}">
-                    <i class="bi bi-shield-lock me-2"></i> Kardex
+                    <i class="bi bi-shield-lock me-2"></i> Kardex (solo lectura)
                 </a>
             </li>
 
