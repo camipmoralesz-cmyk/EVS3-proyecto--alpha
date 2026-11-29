@@ -173,6 +173,7 @@
         <hr class="border-secondary">
 
         <!-- Menú dinámico por rol según Anexo C -->
+        <!-- Menú dinámico por rol según Anexo C -->
         <ul class="nav nav-pills flex-column mb-auto gap-1">
 
             {# Un único panel por usuario según su rol activo (rol_panel) #}
@@ -190,6 +191,10 @@
                     <i class="bi bi-shield-lock me-2"></i> Auditoría y Kardex
                 </a>
             </li>
+            <li class="nav-item">
+                <a href="{% url 'core:aprobacion_inventarios' %}" class="nav-link {% if seccion_activa == 'aprobacion_inventarios' %}active{% else %}text-light{% endif %}">
+                    <i class="bi bi-clipboard2-check me-2"></i> Aprobar Inventarios
+                </a>
             </li>
             <li class="nav-item">
                 <a href="{% url 'core:alertas_stock' %}" class="nav-link {% if seccion_activa == 'alertas' %}active{% else %}text-light{% endif %}">
@@ -315,7 +320,16 @@
                 </a>
             </li>
             <li class="nav-item">
-                <li class="nav-item">
+                <a href="{% url 'lista_articulos' %}" class="nav-link {% if seccion_activa == 'catalogo' %}active{% else %}text-light{% endif %}">
+                    <i class="bi bi-box-seam me-2"></i> Catálogo Maestro
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="{% url 'inventario_stock' %}" class="nav-link {% if seccion_activa == 'stock' %}active{% else %}text-light{% endif %}">
+                    <i class="bi bi-boxes me-2"></i> Stock (solo lectura)
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="{% url 'core:auditoria_kardex' %}" class="nav-link {% if seccion_activa == 'auditoria' or seccion_activa == 'kardex' %}active{% else %}text-light{% endif %}">
                     <i class="bi bi-shield-lock me-2"></i> Kardex (solo lectura)
                 </a>
@@ -398,7 +412,7 @@
 
             {% elif rol_panel == 'auditor' %}
             <li class="mb-1 px-2 text-uppercase text-secondary" style="font-size: 0.7rem; letter-spacing: 1px;">
-                Consultas Globales y Auditoría
+                Auditoría y Fiscalización
             </li>
             <li class="nav-item">
                 <a href="{% url 'core:auditoria_kardex' %}" class="nav-link {% if seccion_activa == 'auditoria' %}active{% else %}text-light{% endif %}">

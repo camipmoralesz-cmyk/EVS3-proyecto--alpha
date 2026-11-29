@@ -12,11 +12,13 @@
         </h3>
         <p class="text-secondary small mb-0">Registro centralizado de datos tributarios, contactos por área y cuentas bancarias (HU-07)</p>
     </div>
+    {% if rol_panel == 'finanzas' %}
     <div>
         <a href="{% url 'crear_entidad' %}" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-lg me-1"></i> Nueva Ficha
         </a>
     </div>
+    {% endif %}
 </div>
 
 <!-- Filtros de búsqueda ágil (Criterio 4) -->
@@ -67,7 +69,9 @@
                         <th class="text-center">Contactos</th>
                         <th>Cuentas bancarias</th>
                         <th class="text-center">Estado</th>
+                        {% if rol_panel == 'finanzas' %}
                         <th class="text-end">Acciones</th>
+                        {% endif %}
                     </tr>
                 </thead>
                 <tbody>
@@ -110,6 +114,7 @@
                                 <span class="badge bg-secondary">Inactivo</span>
                             {% endif %}
                         </td>
+                        {% if rol_panel == 'finanzas' %}
                         <td class="text-end">
                             <div class="d-inline-flex gap-1">
                                 <a href="{% url 'editar_entidad' entidad.pk %}" class="btn btn-outline-info btn-sm">
@@ -129,12 +134,15 @@
                                 </form>
                             </div>
                         </td>
+                        {% endif %}
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="8" class="text-center py-4 text-secondary">
+                        <td colspan="{% if rol_panel == 'finanzas' %}8{% else %}7{% endif %}" class="text-center py-4 text-secondary">
                             No se encontraron fichas registradas.
+                            {% if rol_panel == 'finanzas' %}
                             <a href="{% url 'crear_entidad' %}" class="text-info">Registrar primera ficha</a>
+                            {% endif %}
                         </td>
                     </tr>
                     {% endfor %}

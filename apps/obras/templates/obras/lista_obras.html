@@ -37,8 +37,10 @@
                             <th>Tipo de Servicio</th>
                             <th>Cliente Mandante</th>
                             <th>Responsable</th>
+                            {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
                             <th class="text-end">Presupuesto Total</th>
                             <th class="text-center">Resultado</th>
+                            {% endif %}
                             <th class="text-center">Estado</th>
                             <th class="text-end pe-3">Acciones</th>
                         </tr>
@@ -48,8 +50,10 @@
                         <tr>
                             <td class="ps-3 fw-semibold text-white">
                                 {{ obra.nombre }}
-                                {% if obra.numero_presupuesto %}
-                                    <div class="small text-info font-monospace">{{ obra.numero_presupuesto }}</div>
+                                {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
+                                    {% if obra.numero_presupuesto %}
+                                        <div class="small text-info font-monospace">{{ obra.numero_presupuesto }}</div>
+                                    {% endif %}
                                 {% endif %}
                             </td>
                             <td class="small text-light">{{ obra.get_tipo_servicio_display }}</td>
@@ -61,6 +65,7 @@
                                     <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25">Por confirmar</span>
                                 {% endif %}
                             </td>
+                            {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
                             <td class="text-end font-monospace fw-semibold text-success text-nowrap">
                                 $<span class="fmt-clp">{{ obra.presupuesto_total|default:0|floatformat:0 }}</span>
                             </td>
@@ -75,6 +80,7 @@
                                     </span>
                                 {% endif %}
                             </td>
+                            {% endif %}
                             <td class="text-center">
                                 <span class="badge {% if obra.estado == 'ACTIVA' %}bg-success bg-opacity-75{% else %}bg-secondary{% endif %}">
                                     {{ obra.get_estado_display }}
@@ -88,7 +94,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="8" class="text-center text-secondary py-5">
+                            <td colspan="{% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}8{% else %}6{% endif %}" class="text-center text-secondary py-5">
                                 <i class="bi bi-building-slash fs-2 d-block mb-2 opacity-50"></i>
                                 No tiene obras asignadas actualmente en el sistema.
                             </td>

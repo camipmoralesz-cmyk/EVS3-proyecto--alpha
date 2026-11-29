@@ -2,7 +2,8 @@
 
 El id del rol es el identificador canónico del perfil. Un usuario tiene un rol
 si pertenece al grupo con ese id o a cualquiera de sus equivalencias registradas.
-Los superusuarios pasan siempre.
+Los superusuarios pasan en decoradores de vista por compatibilidad, salvo cuando
+se solicita evaluación estricta de rol.
 """
 from functools import wraps
 
@@ -98,11 +99,16 @@ def _roles_de_grupos(user):
     return ids
 
 
-def tiene_rol(user, *ids):
-    """True si el usuario pertenece a alguno de los roles indicados."""
+def tiene_rol(user, *ids, estricto=False):
+    """True si el usuario pertenece a alguno de los roles indicados.
+
+    Cuando `estricto=False` (por defecto), un `is_superuser` retorna True para
+    mantener compatibilidad con vistas y decoradores. Cuando `estricto=True`,
+    se evalúan únicamente los grupos asignados al usuario.
+    """
     if not user or not user.is_authenticated:
         return False
-    if user.is_superuser:
+    if user.is_superuser and not estricto:
         return True
     pedidos = {normalizar_rol_id(i) for i in ids} - {None}
     return bool(_roles_de_grupos(user) & pedidos)

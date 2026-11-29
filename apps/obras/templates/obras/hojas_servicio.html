@@ -24,6 +24,7 @@
         {% endfor %}
     {% endif %}
 
+    {% if rol_panel != 'gerencia' %}
     <!-- Formulario de Nueva Hoja de Servicio -->
     <div class="card border-info border-opacity-25 mb-4" style="background-color: #1a1d21;">
         <div class="card-header text-info fw-bold border-secondary border-opacity-25">
@@ -37,7 +38,7 @@
                     <select name="obra" id="selectObra" class="form-select bg-dark text-light border-secondary" required>
                         <option value="">Seleccione obra...</option>
                         {% for ob in obras %}
-                            <option value="{{ ob.id }}" data-tarifa="{{ ob.tarifa_hora_mano_obra|default:0 }}" {% if request.GET.obra == ob.id|stringformat:"s" %}selected{% endif %}>
+                            <option value="{{ ob.id }}" {% if rol_panel == 'finanzas' %}data-tarifa="{{ ob.tarifa_hora_mano_obra|default:0 }}"{% endif %} {% if request.GET.obra == ob.id|stringformat:"s" %}selected{% endif %}>
                                 {{ ob.nombre }}
                             </option>
                         {% endfor %}
@@ -54,9 +55,11 @@
                 <div class="col-12 col-md-5">
                     <label for="inputHoras" class="form-label text-light small fw-semibold text-uppercase">Horas Hombre Invertidas *</label>
                     <input type="number" name="horas_invertidas" id="inputHoras" min="0.25" step="0.25" value="1" class="form-control bg-dark text-light border-secondary" required>
+                    {% if rol_panel == 'finanzas' %}
                     <div id="previewCostoMO" class="form-text text-secondary">
                         Se valorizan con la tarifa hora de la obra (costo de mano de obra).
                     </div>
+                    {% endif %}
                 </div>
                 <div class="col-12">
                     <label for="txtDescripcion" class="form-label text-light small fw-semibold text-uppercase">Detalle del Trabajo / Servicio Ejecutado *</label>
@@ -70,6 +73,7 @@
             </form>
         </div>
     </div>
+    {% endif %}
 
     <!-- Listado de Hojas de Servicio -->
     <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
@@ -123,6 +127,7 @@
 {% endblock %}
 
 {% block extra_js %}
+{% if rol_panel == 'finanzas' %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const selObra = document.getElementById('selectObra');
@@ -150,4 +155,5 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+{% endif %}
 {% endblock %}

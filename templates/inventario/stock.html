@@ -51,8 +51,10 @@
                             <th class="text-center">Stock Actual</th>
                             <th class="text-center">Stock Mín.</th>
                             <th class="text-center">Stock Crít.</th>
+                            {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
                             <th class="text-end">Último Costo</th>
                             <th class="text-end">PMP Actual</th>
+                            {% endif %}
                             <th class="text-center pe-3">Estado</th>
                         </tr>
                     </thead>
@@ -71,8 +73,10 @@
                             <td class="text-center fw-bold fs-6 text-info font-monospace text-nowrap">{{ art.stock_actual }}</td>
                             <td class="text-center text-secondary font-monospace text-nowrap">{{ art.stock_minimo }}</td>
                             <td class="text-center text-secondary font-monospace text-nowrap">{{ art.stock_critico }}</td>
+                            {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
                             <td class="text-end fw-semibold font-monospace text-nowrap">$<span class="fmt-clp">{{ art.ultimo_costo_compra|floatformat:0 }}</span></td>
                             <td class="text-end text-warning font-monospace text-nowrap">$<span class="fmt-clp">{{ art.pmp_costo_actual|floatformat:0 }}</span></td>
+                            {% endif %}
                             <td class="text-center pe-3 text-nowrap">
                                 {% if art.stock_actual <= art.stock_critico %}
                                     <span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill me-1"></i>Crítico</span>
@@ -85,7 +89,7 @@
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="11" class="text-center py-5 text-secondary">
+                            <td colspan="{% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}11{% else %}9{% endif %}" class="text-center py-5 text-secondary">
                                 <i class="bi bi-box-seam fs-2 d-block mb-2 opacity-50"></i>
                                 No hay artículos registrados aún en el catálogo maestro.
                                 <br>

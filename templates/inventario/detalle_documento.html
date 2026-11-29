@@ -17,8 +17,7 @@
         </p>
     </div>
     <div class="d-flex gap-2">
-        {% if 'bodega' in mis_roles %}<a href="{% url 'registro_documento' %}" class="btn btn-primary btn-sm">
-        {% if documento.estado == 'BORRADOR' %}
+        {% if documento.estado == 'BORRADOR' and rol_panel == 'bodega' %}
         <form method="post" action="{% url 'confirmar_borrador' documento.pk %}">
             {% csrf_token %}
             <button type="submit" class="btn btn-success btn-sm">
@@ -26,9 +25,11 @@
             </button>
         </form>
         {% endif %}
+        {% if rol_panel == 'bodega' %}
         <a href="{% url 'registro_documento' %}" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle me-1"></i> Nuevo Ingreso
-        </a>{% endif %}
+        </a>
+        {% endif %}
         <a href="{% url 'inventario_stock' %}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-boxes me-1"></i> Ver Stock en Tiempo Real
         </a>
@@ -129,7 +130,7 @@
                     </tr>
                     {% endfor %}
                 </tbody>
-                <tfoot >
+                <tfoot>
                     <tr>
                         <th colspan="9" class="text-end fs-6">TOTAL NETO DOCUMENTO:</th>
                         <th class="text-end fw-bold text-success fs-5">${{ documento.monto_neto }} CLP</th>
@@ -187,4 +188,3 @@
     </div>
 </div>
 {% endblock %}
-
