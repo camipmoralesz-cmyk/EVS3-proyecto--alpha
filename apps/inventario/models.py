@@ -205,8 +205,6 @@ class MovimientoInventario(models.Model):
         (TIPO_DEVOLUCION_OBRA, 'Devolución desde Obra'),
         (TIPO_DEVOLUCION_PROVEEDOR, 'Devolución a Proveedor'),
         (TIPO_USO_INTERNO, 'Uso Interno'),
-        (TIPO_AJUSTE_POS, 'Ajuste Inv. Físico (+)'),
-        (TIPO_AJUSTE_NEG, 'Ajuste Inv. Físico (−)'),
     ]
 
     articulo = models.ForeignKey(
