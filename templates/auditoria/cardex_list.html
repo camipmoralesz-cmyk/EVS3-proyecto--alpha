@@ -8,14 +8,6 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-<<<<<<< HEAD
-            <h1 class="h3 fw-bold text-white mb-1">Cardex Inmutable de Bodega</h1>
-            <p class="text-secondary mb-0">Libro histórico e inalterable de movimientos, valorización y trazabilidad operacional (RF06).</p>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{% url 'auditoria:exportar_cardex_excel' %}?{{ request.GET.urlencode }}" class="btn btn-success btn-sm fw-semibold">
-                <i class="bi bi-file-earmark-excel me-1"></i> Exportar Excel
-=======
             <h2 class="fw-bold mb-1">Kardex Inmutable de Bodega</h2>
             <p class="text-muted mb-0">Registro único e inalterable de movimientos, valorización y trazabilidad operacional (RF06 / HU-12)</p>
         </div>
@@ -25,16 +17,12 @@
             {% endif %}
             <a href="{% url 'auditoria:exportar_cardex_excel' %}?{{ request.GET.urlencode }}" class="btn btn-success btn-sm">
                 Exportar Excel
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
             </a>
             <a href="{% url 'auditoria:exportar_cardex_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-danger btn-sm fw-semibold">
                 <i class="bi bi-file-earmark-pdf me-1"></i> Exportar PDF
             </a>
-<<<<<<< HEAD
-=======
             <a href="{% url 'auditoria:lista_bitacora' %}" class="btn btn-outline-secondary btn-sm">Bitácora de Cambios</a>
             <a href="{% url 'auditoria:logs_acceso' %}" class="btn btn-outline-secondary btn-sm">Registro de Accesos</a>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
         </div>
     </div>
 
@@ -52,13 +40,8 @@
         <div class="col-12 col-sm-6 col-md-3">
             <div class="card border-secondary border-opacity-25 border-start border-primary border-4 h-100" style="background-color: #1a1d21;">
                 <div class="card-body py-3">
-<<<<<<< HEAD
-                    <div class="text-secondary small fw-semibold">Asientos Filtrados</div>
-                    <div class="fs-4 fw-bold text-white">{{ page_obj.paginator.count }}</div>
-=======
                     <div class="text-muted small fw-semibold">Asientos Filtrados</div>
                     <div class="fs-4 fw-bold text-primary">{{ page_obj.paginator.count }}</div>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
                 </div>
             </div>
         </div>
@@ -75,13 +58,8 @@
         <div class="col-12 col-sm-6 col-md-3">
             <div class="card border-secondary border-opacity-25 border-start border-warning border-4 h-100" style="background-color: #1a1d21;">
                 <div class="card-body py-3">
-<<<<<<< HEAD
-                    <div class="text-secondary small fw-semibold">Artículos en Catálogo</div>
-                    <div class="fs-4 fw-bold text-white">{{ articulos|length }}</div>
-=======
                     <div class="text-muted small fw-semibold">Artículos en Catálogo</div>
                     <div class="fs-4 fw-bold text-warning">{{ articulos|length }}</div>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
                 </div>
             </div>
         </div>
@@ -139,96 +117,14 @@
                     </div>
                 </div>
                 <div class="col-12 d-flex justify-content-end gap-2">
-<<<<<<< HEAD
-                    <button type="submit" class="btn btn-info btn-sm fw-semibold px-4">
-                        <i class="bi bi-funnel me-1"></i> Aplicar Filtros
-                    </button>
-                    <a href="{% url 'auditoria:lista_cardex' %}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
-=======
                     <button type="submit" class="btn btn-info btn-sm px-4 fw-semibold">Aplicar Filtros</button>
                     <a href="{{ request.path }}" class="btn btn-outline-secondary btn-sm">Limpiar</a>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Tabla del Cardex -->
-<<<<<<< HEAD
-    <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-dark table-hover align-middle mb-0">
-                    <thead>
-                        <tr class="text-secondary small text-uppercase">
-                            <th class="ps-3">ID</th>
-                            <th>Fecha y Hora</th>
-                            <th>Artículo</th>
-                            <th>Tipo</th>
-                            <th class="text-end">Cantidad</th>
-                            <th class="text-end">Saldo</th>
-                            <th>Usuario</th>
-                            <th>Doc / Obra</th>
-                            <th>Justificación</th>
-                            {% if es_admin_general %}<th class="text-center pe-3">Control</th>{% endif %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for m in movimientos %}
-                            <tr class="{% if m.es_reversa %}bg-warning bg-opacity-10{% elif m.contra_asiento %}opacity-50{% endif %}">
-                                <td class="ps-3 fw-bold"><code>#{{ m.id }}</code></td>
-                                <td class="text-nowrap small text-secondary">{{ m.fecha_hora|date:"d/m/Y H:i" }}</td>
-                                <td class="fw-semibold text-white">{{ m.articulo.nombre }}</td>
-                                <td class="text-nowrap">
-                                    {% if m.es_reversa %}
-                                        <span class="badge bg-warning text-dark">Contra-Asiento</span>
-                                    {% elif m.cantidad > 0 %}
-                                        <span class="badge bg-success">{{ m.get_tipo_movimiento_display }}</span>
-                                    {% else %}
-                                        <span class="badge bg-danger">{{ m.get_tipo_movimiento_display }}</span>
-                                    {% endif %}
-                                </td>
-                                <td class="text-end fw-bold font-monospace {% if m.cantidad > 0 %}text-success{% else %}text-danger{% endif %}">
-                                    {% if m.cantidad > 0 %}+{{ m.cantidad }}{% else %}{{ m.cantidad }}{% endif %}
-                                </td>
-                                <td class="text-end fw-bold font-monospace text-white">{{ m.saldo_resultante }}</td>
-                                <td class="small text-info">{{ m.usuario.username|default:"Sistema" }}</td>
-                                <td>
-                                    <small class="d-block text-light">{{ m.documento_referencia|default:"-" }}</small>
-                                    {% if m.obra_referencia %}<span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25">{{ m.obra_referencia }}</span>{% endif %}
-                                </td>
-                                <td class="small text-secondary">{{ m.justificacion }}</td>
-                                {% if es_admin_general %}
-                                    <td class="text-center pe-3 text-nowrap">
-                                        {% if m.contra_asiento %}
-                                            <span class="badge bg-secondary">Anulado por #{{ m.contra_asiento.id }}</span>
-                                        {% elif m.es_reversa %}
-                                            <span class="badge bg-warning text-dark">Reversa</span>
-                                        {% else %}
-                                            <button type="button"
-                                                    class="btn btn-outline-danger btn-sm"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#modalAnular"
-                                                    data-mov-id="{{ m.id }}"
-                                                    data-mov-desc="#{{ m.id }} - {{ m.articulo.nombre }} ({{ m.cantidad }})">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Anular
-                                            </button>
-                                        {% endif %}
-                                    </td>
-                                {% endif %}
-                            </tr>
-                        {% empty %}
-                            <tr>
-                                <td colspan="10" class="text-center py-5 text-secondary">
-                                    <i class="bi bi-journal-x fs-2 d-block mb-2 opacity-50"></i>
-                                    No hay movimientos registrados en el Cardex con los filtros seleccionados.
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-=======
     <div class="card shadow-sm border-0">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -299,23 +195,10 @@
                     {% endfor %}
                 </tbody>
             </table>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
         </div>
     </div>
 </div>
 
-<<<<<<< HEAD
-{% if es_admin_general %}
-<!-- Modal Contra-Asiento -->
-<div class="modal fade" id="modalAnular" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="{% url 'auditoria:anular_movimiento' %}" class="modal-content bg-dark text-light border-danger">
-            {% csrf_token %}
-            <div class="modal-header border-secondary">
-                <h5 class="modal-title text-warning fw-bold">
-                    <i class="bi bi-shield-exclamation me-2"></i>Generar Contra-Asiento de Anulación
-                </h5>
-=======
 {% if puede_anular %}
 <!-- Anulación controlada (contra-asiento): el registro original no se elimina -->
 <div class="modal fade" id="modalContraAsiento" tabindex="-1" aria-hidden="true">
@@ -324,26 +207,10 @@
             {% csrf_token %}
             <div class="modal-header bg-danger text-white">
                 <h5 class="modal-title"><i class="bi bi-shield-exclamation me-2"></i>Anulación Controlada (Contra-Asiento)</h5>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="alert alert-warning py-2 small">
-<<<<<<< HEAD
-                    <i class="bi bi-info-circle-fill me-1"></i>
-                    El registro original <strong>no será eliminado</strong> (principio Append-Only). Se creará un movimiento inverso que revertirá el stock.
-                </div>
-                <div class="alert alert-secondary bg-opacity-25 text-white border-secondary fw-semibold small" id="detalleMovAnular"></div>
-                {{ form_anulacion.movimiento_id }}
-                <div class="mb-3">
-                    <label class="form-label fw-bold text-white">Motivo obligatorio de anulación *</label>
-                    {{ form_anulacion.motivo_anulacion }}
-                </div>
-            </div>
-            <div class="modal-footer border-secondary">
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-danger btn-sm fw-semibold">Confirmar Contra-Asiento</button>
-=======
                     Por política de integridad FYAG, el registro original <strong>no se elimina</strong>. Se creará un movimiento inverso compensatorio.
                 </div>
                 <div class="mb-3">
@@ -359,7 +226,6 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="submit" class="btn btn-danger fw-semibold">Confirmar contra-asiento y anular</button>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
             </div>
         </form>
     </div>
