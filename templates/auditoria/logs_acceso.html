@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-=======
-{# (Registro de seguridad con intentos de inicio de sesión exitosos y fallidos, dirección IP y navegador). #}
-
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
 {% extends 'base.html' %}
 
 {% block title %}Registro de Accesos | FYAG Logística{% endblock %}
@@ -13,18 +8,8 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
-<<<<<<< HEAD
             <h1 class="h3 fw-bold text-white mb-1">Registro de Accesos al Sistema</h1>
             <p class="text-secondary mb-0">Control de seguridad sobre inicios de sesión exitosos e intentos fallidos.</p>
-=======
-            <h2 class="fw-bold mb-1">Registro de Accesos al Sistema</h2>
-            <p class="text-muted mb-0">Control de seguridad sobre inicios de sesión exitosos e intentos fallidos</p>
-        </div>
-        <div class="d-flex gap-2">
-            <a href="{% url 'auditoria:lista_cardex' %}" class="btn btn-outline-secondary btn-sm">Cardex</a>
-            <a href="{% url 'auditoria:lista_bitacora' %}" class="btn btn-outline-secondary btn-sm">Bitácora de Cambios</a>
-            <a href="{% url 'auditoria:logs_acceso' %}" class="btn btn-primary btn-sm">Registro de Accesos</a>
->>>>>>> 7e58528128e6c8e9474bdd80f4dfa323aaa8bbf4
         </div>
         <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
             <i class="bi bi-shield-check me-1"></i> Auditoría de Autenticación
