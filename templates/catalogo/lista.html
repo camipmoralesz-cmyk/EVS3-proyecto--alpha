@@ -9,10 +9,13 @@
         <h3 class="fw-bold text-white mb-0"><i class="bi bi-tags text-primary me-2"></i> Catálogo Maestro de Artículos</h3>
         <p class="text-secondary small mb-0">Definición de productos, umbrales y ubicaciones</p>
     </div>
-    <div class="d-flex gap-2">
+    <div class="d-flex flex-wrap gap-2">
         <form method="get" class="d-flex gap-2">
-            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar código, nombre o categoría...">
-            <button class="btn btn-sm btn-outline-info"><i class="bi bi-search"></i></button>
+            <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm bg-dark text-light border-secondary" placeholder="Buscar código, nombre o categoría...">
+            <button class="btn btn-sm btn-outline-info" type="submit"><i class="bi bi-search"></i></button>
+            {% if q %}
+            <a href="{% url 'lista_articulos' %}" class="btn btn-sm btn-outline-secondary">Limpiar</a>
+            {% endif %}
         </form>
         {% if 'bodega' in mis_roles or 'finanzas' in mis_roles %}
         <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNuevaCategoria">
@@ -29,23 +32,39 @@
             <table class="table table-hover align-middle mb-0">
                 <thead>
                     <tr>
-                        <th>Código</th><th>Nombre</th><th>Categoría</th><th>U. Medida</th><th>Ubicación</th><th class="text-end">Precio lista</th>
-                        <th class="text-center">Stock</th><th class="text-center">Mín. / Crít.</th><th class="text-center">Estado</th>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>U. Medida</th>
+                        <th>Ubicación</th>
+                        <th class="text-end">Precio lista</th>
+                        <th class="text-center">Stock</th>
+                        <th class="text-center">Mín. / Crít.</th>
+                        <th class="text-center">Estado</th>
                         {% if 'bodega' in mis_roles or 'finanzas' in mis_roles %}<th class="text-end">Acciones</th>{% endif %}
                     </tr>
                 </thead>
                 <tbody>
                     {% for art in articulos %}
                     <tr class="{% if not art.activo %}opacity-50{% endif %}">
-                        <td class="fw-bold font-monospace">{{ art.codigo_interno }}</td>
-                        <td>{{ art.nombre }}<div class="text-secondary small">{{ art.codigo_barras|default:"" }}</div>{% if art.descripcion %}<div class="text-secondary small">{{ art.descripcion|truncatechars:60 }}</div>{% endif %}</td>
+                        <td class="fw-bold font-monospace text-nowrap">{{ art.codigo_interno }}</td>
+                        <td>
+                            {{ art.nombre }}
+                            <div class="text-secondary small">{{ art.codigo_barras|default:"" }}</div>
+                            {% if art.descripcion %}<div class="text-secondary small">{{ art.descripcion|truncatechars:60 }}</div>{% endif %}
+                        </td>
                         <td>{{ art.categoria.nombre }}</td>
                         <td>{{ art.get_unidad_medida_display }}</td>
-                        <td>{{ art.ubicacion_bodega }}<div class="text-secondary small">{{ art.sector_bodega }}</div></td>
-                        <td class="text-end font-monospace">{% if art.precio_lista %}${{ art.precio_lista }}{% else %}—{% endif %}</td>
-                        <td class="text-center fw-bold">{{ art.stock_actual }}</td>
-                        <td class="text-center text-secondary">{{ art.stock_minimo }} / {{ art.stock_critico }}</td>
-                        <td class="text-center">
+                        <td>
+                            {{ art.ubicacion_bodega }}
+                            <div class="text-secondary small">{{ art.sector_bodega }}</div>
+                        </td>
+                        <td class="text-end font-monospace text-nowrap">
+                            {% if art.precio_lista %}$<span class="fmt-clp">{{ art.precio_lista|floatformat:0 }}</span>{% else %}—{% endif %}
+                        </td>
+                        <td class="text-center fw-bold text-nowrap">{{ art.stock_actual }}</td>
+                        <td class="text-center text-secondary text-nowrap">{{ art.stock_minimo }} / {{ art.stock_critico }}</td>
+                        <td class="text-center text-nowrap">
                             {% if art.activo %}<span class="badge bg-success">Activo</span>{% else %}<span class="badge bg-secondary">Inactivo</span>{% endif %}
                         </td>
                         {% if 'bodega' in mis_roles or 'finanzas' in mis_roles %}
@@ -99,4 +118,17 @@
     </div>
 </div>
 {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.fmt-clp').forEach(function (el) {
+        const raw = el.textContent.replace(/[^\d-]/g, '');
+        if (raw !== '' && !isNaN(raw)) {
+            el.textContent = parseInt(raw, 10).toLocaleString('es-CL');
+        }
+    });
+});
+</script>
 {% endblock %}

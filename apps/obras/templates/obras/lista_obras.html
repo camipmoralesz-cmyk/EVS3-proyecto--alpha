@@ -5,11 +5,14 @@
 
 {% block content %}
 <div class="container-fluid px-0">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
         <div>
             <h1 class="h3 fw-bold text-white mb-1">Obras y Proyectos Asignados</h1>
             <p class="text-secondary mb-0">Gestión de requerimientos, solicitudes de materiales y hojas de servicio.</p>
         </div>
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
+            <i class="bi bi-building-gear me-1"></i> {{ obras|length }} Proyecto{{ obras|length|pluralize }} Asignado{{ obras|length|pluralize }}
+        </span>
     </div>
 
     {% if messages %}
@@ -22,56 +25,71 @@
     {% endif %}
 
     <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
-        <div class="card-header text-white fw-bold">
-            PROYECTOS ACTIVOS BAJO SU SUPERVISIÓN
+        <div class="card-header d-flex justify-content-between align-items-center text-white fw-bold border-secondary border-opacity-25">
+            <span><i class="bi bi-kanban text-info me-2"></i>Proyectos Activos Bajo su Supervisión</span>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-dark table-hover align-middle mb-0">
                     <thead>
                         <tr class="text-secondary small text-uppercase">
-                            <th>Nombre de la Obra</th>
+                            <th class="ps-3">Nombre de la Obra</th>
                             <th>Tipo de Servicio</th>
                             <th>Cliente Mandante</th>
                             <th>Responsable</th>
-                            <th class="text-center">Presupuesto Total</th>
+                            <th class="text-end">Presupuesto Total</th>
                             <th class="text-center">Resultado</th>
                             <th class="text-center">Estado</th>
-                            <th class="text-end">Acciones</th>
+                            <th class="text-end pe-3">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for obra in obras %}
                         <tr>
-                            <td class="fw-semibold text-white">
+                            <td class="ps-3 fw-semibold text-white">
                                 {{ obra.nombre }}
-                                {% if obra.numero_presupuesto %}<div class="small text-secondary font-monospace">{{ obra.numero_presupuesto }}</div>{% endif %}
+                                {% if obra.numero_presupuesto %}
+                                    <div class="small text-info font-monospace">{{ obra.numero_presupuesto }}</div>
+                                {% endif %}
                             </td>
-                            <td class="small">{{ obra.get_tipo_servicio_display }}</td>
-                            <td>{{ obra.mandante.razon_social }}</td>
-                            <td class="small">{% if obra.supervisor %}{{ obra.supervisor.get_full_name|default:obra.supervisor.username }}{% else %}<span class="text-secondary">Sin asignar</span>{% endif %}</td>
-                            <td class="text-center font-monospace text-success">$ {{ obra.presupuesto_total|default:0|floatformat:0 }}</td>
-                            <td class="text-center">
-                                {% if obra.es_rentable %}
-                                    <span class="badge bg-success">RENTABLE (+${{ obra.utilidad_absoluta|floatformat:0 }})</span>
+                            <td class="small text-light">{{ obra.get_tipo_servicio_display }}</td>
+                            <td class="small">{{ obra.mandante.razon_social }}</td>
+                            <td class="small">
+                                {% if obra.supervisor %}
+                                    <span class="text-white">{{ obra.supervisor.get_full_name|default:obra.supervisor.username }}</span>
                                 {% else %}
-                                    <span class="badge bg-danger">EN PÉRDIDA (-${{ obra.utilidad_absoluta|floatformat:0 }})</span>
+                                    <span class="badge bg-secondary bg-opacity-25 text-secondary border border-secondary border-opacity-25">Por confirmar</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end font-monospace fw-semibold text-success text-nowrap">
+                                $<span class="fmt-clp">{{ obra.presupuesto_total|default:0|floatformat:0 }}</span>
+                            </td>
+                            <td class="text-center text-nowrap">
+                                {% if obra.es_rentable %}
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-graph-up-arrow me-1"></i>RENTABLE (+$<span class="fmt-clp">{{ obra.utilidad_absoluta|floatformat:0 }}</span>)
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-graph-down-arrow me-1"></i>EN PÉRDIDA (-$<span class="fmt-clp">{{ obra.utilidad_absoluta|floatformat:0 }}</span>)
+                                    </span>
                                 {% endif %}
                             </td>
                             <td class="text-center">
-                                <span class="badge {% if obra.estado == 'ACTIVA' %}bg-success{% else %}bg-secondary{% endif %}">
+                                <span class="badge {% if obra.estado == 'ACTIVA' %}bg-success bg-opacity-75{% else %}bg-secondary{% endif %}">
                                     {{ obra.get_estado_display }}
                                 </span>
                             </td>
-                            <td class="text-end">
-                                <a href="{% url 'obras:detalle_obra' obra.id %}" class="btn btn-sm btn-outline-success">
+                            <td class="text-end pe-3 text-nowrap">
+                                <a href="{% url 'obras:detalle_obra' obra.id %}" class="btn btn-sm btn-info fw-semibold">
                                     <i class="bi bi-folder2-open me-1"></i> Gestionar Obra
                                 </a>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="8" class="text-center text-secondary py-4">
+                            <td colspan="8" class="text-center text-secondary py-5">
+                                <i class="bi bi-building-slash fs-2 d-block mb-2 opacity-50"></i>
                                 No tiene obras asignadas actualmente en el sistema.
                             </td>
                         </tr>
@@ -82,4 +100,17 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.fmt-clp').forEach(function (el) {
+        const raw = el.textContent.replace(/[^\d-]/g, '');
+        if (raw !== '' && !isNaN(raw)) {
+            el.textContent = parseInt(raw, 10).toLocaleString('es-CL');
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -37,26 +37,36 @@
         {% endfor %}
     {% endif %}
 
-    <!-- Buscador y Filtro por Operación -->
+    <!-- Buscador y Filtros Avanzados de Auditoría -->
     <div class="card border-secondary border-opacity-25 mb-3" style="background-color: #1a1d21;">
         <div class="card-body py-3">
-            <form method="get" class="row g-2 align-items-center">
-                <div class="col-md-5">
-                    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar por producto, usuario, código o motivo...">
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small text-secondary mb-1">Búsqueda rápida</label>
+                    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Producto, usuario, código o motivo...">
                 </div>
-                <div class="col-md-4">
+                <div class="col-12 col-md-3">
+                    <label class="form-label small text-secondary mb-1">Tipo de operación</label>
                     <select name="tipo" class="form-select">
-                        <option value="">Todas las operaciones (Materiales y Personal)</option>
+                        <option value="">Todas las operaciones</option>
                         {% for valor, etiqueta in tipos_movimiento %}
                             <option value="{{ valor }}" {% if tipo == valor %}selected{% endif %}>{{ etiqueta }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-info fw-semibold flex-grow-1">
-                        <i class="bi bi-search me-1"></i> Filtrar Traza
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">Desde</label>
+                    <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="form-control">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small text-secondary mb-1">Hasta</label>
+                    <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="form-control">
+                </div>
+                <div class="col-12 col-md-1 d-flex gap-1">
+                    <button type="submit" class="btn btn-info fw-semibold w-100" title="Filtrar traza">
+                        <i class="bi bi-search"></i>
                     </button>
-                    {% if q or tipo %}
+                    {% if q or tipo or fecha_inicio or fecha_fin %}
                         <a href="{% url 'core:auditoria_kardex' %}" class="btn btn-outline-secondary" title="Limpiar filtros">
                             <i class="bi bi-x-lg"></i>
                         </a>
@@ -72,11 +82,11 @@
             <div class="table-responsive">
                 <table class="table table-dark table-hover align-middle mb-0">
                     <thead>
-                        <tr class="text-secondary small">
-                            <th>ID Transacción</th>
-                            <th>Fecha / Hora Ingreso</th>
+                        <tr class="text-secondary small text-uppercase">
+                            <th>ID</th>
+                            <th>Fecha / Hora</th>
                             <th>Personal / Usuario</th>
-                            <th>Producto</th>
+                            <th>Producto / Evento</th>
                             <th>Operación</th>
                             <th class="text-center">Cantidad</th>
                             <th>Motivo / Referencia</th>
@@ -162,7 +172,7 @@
                                     </div>
                                 {% endif %}
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
                                 {% if mov.articulo and mov.tipo_movimiento != 'ANULACION' and not puede_anular %}
                                     <span class="badge bg-info bg-opacity-25 text-info border border-info">
                                         Registro vigente

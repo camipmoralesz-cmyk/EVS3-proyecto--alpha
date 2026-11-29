@@ -43,19 +43,17 @@ def _guardar(request, instancia=None):
 
 
 @catalogo_escritura
-@bloquear_escrituras_finanzas
+
 def crear_articulo(request):
     return _guardar(request)
 
 
 @catalogo_escritura
-@bloquear_escrituras_finanzas
 def editar_articulo(request, pk):
     return _guardar(request, get_object_or_404(Articulo, pk=pk))
 
 
 @catalogo_escritura
-@bloquear_escrituras_finanzas
 @require_POST
 def cambiar_estado_articulo(request, pk):
     """Los artículos nunca se borran: se desactivan o reactivan."""
@@ -67,7 +65,6 @@ def cambiar_estado_articulo(request, pk):
 
 
 @catalogo_escritura
-@bloquear_escrituras_finanzas
 @require_POST
 def crear_categoria(request):
     form = CategoriaForm(request.POST)

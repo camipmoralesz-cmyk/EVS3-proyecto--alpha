@@ -1,90 +1,103 @@
 {% extends "base.html" %}
 
 {% block title %}Inventario y Control de Stock en Tiempo Real{% endblock %}
+{% block header_title %}Control de Stock en Tiempo Real{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h3 class="fw-bold text-white mb-0">
-            <i class="bi bi-speedometer2 text-primary me-2"></i> Control de Stock en Tiempo Real
-        </h3>
-        <p class="text-muted small mb-0">
-            Existencias actualizadas al instante tras cada ingreso o salida por documento
-        </p>
-    </div>
-    <div class="d-flex gap-2">
-        {% if 'bodega' in mis_roles %}<a href="{% url 'registro_documento' %}" class="btn btn-primary btn-sm">
-            <i class="bi bi-file-earmark-plus me-1"></i> Ingreso por Documento
-        </a>{% endif %}
-        {% if 'bodega' in mis_roles or 'gerencia' in mis_roles or 'finanzas' in mis_roles %}<a href="{% url 'historial_movimientos' %}" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-clock-history me-1"></i> Kardex
-        </a>{% endif %}
-    </div>
-</div>
-
-<div class="card card-custom">
-    <div class="card-header py-3 d-flex justify-content-between align-items-center">
-        <h5 class="card-title mb-0 fw-semibold text-primary">
-            <i class="bi bi-box-seam me-2"></i> Existencias de Artículos y Materiales
-        </h5>
-        <div class="d-flex align-items-center gap-2">
-            <input type="text" id="filtroStock" class="form-control form-control-sm" placeholder="Buscar por código o nombre...">
+<div class="container-fluid px-0">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h1 class="h3 fw-bold text-white mb-1">
+                <i class="bi bi-speedometer2 text-info me-2"></i>Control de Stock en Tiempo Real
+            </h1>
+            <p class="text-secondary small mb-0">
+                Existencias actualizadas al instante tras cada ingreso o salida por documento
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if 'bodega' in mis_roles %}
+            <a href="{% url 'registro_documento' %}" class="btn btn-primary btn-sm fw-semibold">
+                <i class="bi bi-file-earmark-plus me-1"></i> Ingreso por Documento
+            </a>
+            {% endif %}
+            {% if 'bodega' in mis_roles or 'gerencia' in mis_roles or 'finanzas' in mis_roles %}
+            <a href="{% url 'historial_movimientos' %}" class="btn btn-outline-info btn-sm fw-semibold">
+                <i class="bi bi-clock-history me-1"></i> Kardex
+            </a>
+            {% endif %}
         </div>
     </div>
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover table-bordered align-middle mb-0" id="tablaStock">
-                <thead class="text-center small text-uppercase">
-                    <tr>
-                        <th style="width: 130px;">Código Interno</th>
-                        <th class="text-start">Nombre / Descripción</th>
-                        <th style="width: 140px;">Categoría</th>
-                        <th style="width: 100px;">U. Medida</th>
-                        <th style="width: 120px;">Ubicación</th>
-                        <th style="width: 120px;">Stock Actual</th>
-                        <th style="width: 100px;">Stock Mín.</th>
-                        <th style="width: 100px;">Stock Crít.</th>
-                        <th style="width: 130px;">Último Costo</th>
-                        <th style="width: 130px;">PMP Actual</th>
-                        <th style="width: 110px;">Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for art in articulos %}
-                    <tr class="fila-stock">
-                        <td class="text-center">
-                            <span class="badge bg-dark border border-secondary text-light font-monospace">{{ art.codigo_interno }}</span>
-                        </td>
-                        <td class="fw-semibold">{{ art.nombre }}</td>
-                        <td class="text-center"><span class="badge bg-secondary bg-opacity-25 text-secondary-emphasis">{{ art.categoria.nombre }}</span></td>
-                        <td class="text-center text-muted small">{{ art.get_unidad_medida_display }}</td>
-                        <td class="text-center small">{{ art.ubicacion_bodega }}</td>
-                        <td class="text-center fw-bold fs-6 text-primary">{{ art.stock_actual }}</td>
-                        <td class="text-center text-muted">{{ art.stock_minimo }}</td>
-                        <td class="text-center text-muted">{{ art.stock_critico }}</td>
-                        <td class="text-end fw-semibold">${{ art.ultimo_costo_compra }}</td>
-                        <td class="text-end text-muted">${{ art.pmp_costo_actual }}</td>
-                        <td class="text-center">
-                            {% if art.stock_actual <= art.stock_critico %}
-                                <span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill me-1"></i>Crítico</span>
-                            {% elif art.stock_actual <= art.stock_minimo %}
-                                <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i>Bajo</span>
-                            {% else %}
-                                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Normal</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="11" class="text-center py-4 text-muted">
-                            No hay artículos registrados aún en el catálogo maestro.
-                            <br>
-                            {% if 'bodega' in mis_roles or 'finanzas' in mis_roles %}<a href="{% url 'crear_articulo' %}" class="btn btn-sm btn-primary mt-2">Crear Primer Artículo</a>{% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+
+    <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
+        <div class="card-header border-secondary border-opacity-25 py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h2 class="h5 card-title mb-0 fw-semibold text-info">
+                <i class="bi bi-box-seam me-2"></i>Existencias de Artículos y Materiales
+            </h2>
+            <div class="input-group input-group-sm" style="max-width: 300px;">
+                <span class="input-group-text bg-dark text-secondary border-secondary"><i class="bi bi-search"></i></span>
+                <input type="search" id="filtroStock" class="form-control bg-dark text-light border-secondary" placeholder="Buscar por código, nombre o categoría...">
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover align-middle mb-0" id="tablaStock">
+                    <thead class="small text-uppercase text-secondary">
+                        <tr>
+                            <th class="ps-3 text-center">Código Interno</th>
+                            <th>Nombre / Descripción</th>
+                            <th class="text-center">Categoría</th>
+                            <th class="text-center">U. Medida</th>
+                            <th>Ubicación</th>
+                            <th class="text-center">Stock Actual</th>
+                            <th class="text-center">Stock Mín.</th>
+                            <th class="text-center">Stock Crít.</th>
+                            <th class="text-end">Último Costo</th>
+                            <th class="text-end">PMP Actual</th>
+                            <th class="text-center pe-3">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for art in articulos %}
+                        <tr class="fila-stock">
+                            <td class="ps-3 text-center text-nowrap">
+                                <span class="badge bg-dark border border-secondary text-light font-monospace">{{ art.codigo_interno }}</span>
+                            </td>
+                            <td class="fw-semibold text-white">{{ art.nombre }}</td>
+                            <td class="text-center text-nowrap">
+                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25">{{ art.categoria.nombre }}</span>
+                            </td>
+                            <td class="text-center text-secondary small text-nowrap">{{ art.get_unidad_medida_display }}</td>
+                            <td class="small">{{ art.ubicacion_bodega }}</td>
+                            <td class="text-center fw-bold fs-6 text-info font-monospace text-nowrap">{{ art.stock_actual }}</td>
+                            <td class="text-center text-secondary font-monospace text-nowrap">{{ art.stock_minimo }}</td>
+                            <td class="text-center text-secondary font-monospace text-nowrap">{{ art.stock_critico }}</td>
+                            <td class="text-end fw-semibold font-monospace text-nowrap">$<span class="fmt-clp">{{ art.ultimo_costo_compra|floatformat:0 }}</span></td>
+                            <td class="text-end text-warning font-monospace text-nowrap">$<span class="fmt-clp">{{ art.pmp_costo_actual|floatformat:0 }}</span></td>
+                            <td class="text-center pe-3 text-nowrap">
+                                {% if art.stock_actual <= art.stock_critico %}
+                                    <span class="badge bg-danger"><i class="bi bi-exclamation-octagon-fill me-1"></i>Crítico</span>
+                                {% elif art.stock_actual <= art.stock_minimo %}
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-exclamation-triangle-fill me-1"></i>Bajo</span>
+                                {% else %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Normal</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="11" class="text-center py-5 text-secondary">
+                                <i class="bi bi-box-seam fs-2 d-block mb-2 opacity-50"></i>
+                                No hay artículos registrados aún en el catálogo maestro.
+                                <br>
+                                {% if 'bodega' in mis_roles or 'finanzas' in mis_roles %}
+                                <a href="{% url 'crear_articulo' %}" class="btn btn-sm btn-primary mt-2">Crear Primer Artículo</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
@@ -92,14 +105,25 @@
 
 {% block extra_js %}
 <script>
-document.getElementById('filtroStock').addEventListener('input', function() {
-    const valor = this.value.toLowerCase();
-    const filas = document.querySelectorAll('#tablaStock tbody tr.fila-stock');
-    filas.forEach(fila => {
-        const texto = fila.innerText.toLowerCase();
-        fila.style.display = texto.includes(valor) ? '' : 'none';
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Formato CLP con puntos en Último Costo y PMP Actual
+    document.querySelectorAll('.fmt-clp').forEach(function (el) {
+        const raw = el.textContent.replace(/[^\d-]/g, '');
+        if (raw !== '' && !isNaN(raw)) {
+            el.textContent = parseInt(raw, 10).toLocaleString('es-CL');
+        }
     });
+
+    // 2. Filtro instantáneo en tiempo real
+    const inputFiltro = document.getElementById('filtroStock');
+    if (inputFiltro) {
+        inputFiltro.addEventListener('input', function () {
+            const valor = this.value.toLowerCase();
+            document.querySelectorAll('#tablaStock tbody tr.fila-stock').forEach(function (fila) {
+                fila.style.display = fila.innerText.toLowerCase().includes(valor) ? '' : 'none';
+            });
+        });
+    }
 });
 </script>
 {% endblock %}
-

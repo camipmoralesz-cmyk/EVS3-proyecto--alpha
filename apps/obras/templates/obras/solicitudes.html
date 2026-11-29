@@ -5,9 +5,19 @@
 
 {% block content %}
 <div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-white mb-1">Solicitudes de Materiales a Bodega</h1>
+            <p class="text-secondary mb-0">Requerimientos de insumos para obras activas. El descuento real de stock lo ejecuta Bodega al despachar.</p>
+        </div>
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
+            <i class="bi bi-shield-check me-1"></i> Modo Solicitud (Sin rebaja directa)
+        </span>
+    </div>
+
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
                 {{ message }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -15,41 +25,45 @@
     {% endif %}
 
     <!-- Formulario de Nueva Solicitud -->
-    <div class="card border-secondary border-opacity-25 mb-4" style="background-color: #1a1d21;">
-        <div class="card-header text-info fw-bold">
+    <div class="card border-info border-opacity-25 mb-4" style="background-color: #1a1d21;">
+        <div class="card-header text-info fw-bold border-secondary border-opacity-25">
             <i class="bi bi-plus-circle me-1"></i> NUEVA SOLICITUD DE MATERIALES (NO DESCUENTA STOCK DIRECTAMENTE)
         </div>
         <div class="card-body">
-            <form method="post" class="row g-3">
+            <form method="post" class="row g-3 align-items-end">
                 {% csrf_token %}
-                <div class="col-md-4">
-                    <label class="form-label text-secondary small text-uppercase">Obra Asignada</label>
-                    <select name="obra" class="form-select bg-dark text-light border-secondary" required>
+                <div class="col-12 col-md-4">
+                    <label for="selectObra" class="form-label text-light small fw-semibold text-uppercase">Obra Asignada *</label>
+                    <select name="obra" id="selectObra" class="form-select bg-dark text-light border-secondary" required>
                         <option value="">Seleccione obra...</option>
                         {% for ob in obras %}{% if ob.estado == 'ACTIVA' %}
-                            <option value="{{ ob.id }}">{{ ob.nombre }}</option>{% endif %}
-                        {% endfor %}
+                            <option value="{{ ob.id }}" {% if request.GET.obra == ob.id|stringformat:"s" %}selected{% endif %}>{{ ob.nombre }}</option>
+                        {% endif %}{% endfor %}
                     </select>
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label text-secondary small text-uppercase">Insumo / Material</label>
-                    <select name="articulo" class="form-select bg-dark text-light border-secondary" required>
+                <div class="col-12 col-md-4">
+                    <label for="selectArticulo" class="form-label text-light small fw-semibold text-uppercase">Insumo / Material *</label>
+                    <select name="articulo" id="selectArticulo" class="form-select bg-dark text-light border-secondary" required>
                         <option value="">Seleccione material...</option>
                         {% for art in articulos %}
-                            <option value="{{ art.id }}">{{ art }} (Disp: {{ art.stock_actual }})</option>
+                            <option value="{{ art.id }}" data-stock="{{ art.stock_actual }}">{{ art }} (Disp: {{ art.stock_actual }})</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label text-secondary small text-uppercase">Cantidad</label>
-                    <input type="number" name="cantidad" min="1" step="1" class="form-control bg-dark text-light border-secondary" required>
+                <div class="col-6 col-md-2">
+                    <label for="inputCantidad" class="form-label text-light small fw-semibold text-uppercase">Cantidad *</label>
+                    <input type="number" name="cantidad" id="inputCantidad" min="1" step="1" class="form-control bg-dark text-light border-secondary" required>
                 </div>
-                <div class="col-md-2">
-                    <label class="form-label text-secondary small text-uppercase">Sector / Ubicación</label>
-                    <input type="text" name="sector" placeholder="Ej: Sala Máquinas" class="form-control bg-dark text-light border-secondary">
+                <div class="col-6 col-md-2">
+                    <label for="inputSector" class="form-label text-light small fw-semibold text-uppercase">Sector / Ubicación</label>
+                    <input type="text" name="sector" id="inputSector" placeholder="Ej: Sala Máquinas" class="form-control bg-dark text-light border-secondary">
                 </div>
-                <div class="col-12 text-end">
-                    <button type="submit" class="btn btn-primary fw-semibold">
+
+                <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
+                    <div id="infoStockMsg" class="small text-secondary">
+                        <i class="bi bi-info-circle text-info me-1"></i>Selecciona un material para verificar su disponibilidad inmediata en pañol.
+                    </div>
+                    <button type="submit" class="btn btn-primary fw-semibold px-4">
                         <i class="bi bi-send me-1"></i> Enviar Solicitud a Bodega
                     </button>
                 </div>
@@ -59,28 +73,28 @@
 
     <!-- Pedidos en Bodega con su estado real -->
     <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
-        <div class="card-header text-white fw-bold d-flex justify-content-between align-items-center">
-            <span>HISTORIAL DE PEDIDOS DE MIS OBRAS (ESTADO EN BODEGA)</span>
-            <span class="badge bg-dark border border-info text-info">{{ despachos|length }} Registros</span>
+        <div class="card-header text-white fw-bold d-flex justify-content-between align-items-center border-secondary border-opacity-25">
+            <span><i class="bi bi-clock-history text-info me-2"></i>HISTORIAL DE PEDIDOS DE MIS OBRAS (ESTADO EN BODEGA)</span>
+            <span class="badge bg-dark border border-info text-info">{{ despachos|length }} Registro{{ despachos|length|pluralize }}</span>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-dark table-hover align-middle mb-0">
                     <thead>
                         <tr class="text-secondary small text-uppercase">
-                            <th>N° Pedido</th>
+                            <th class="ps-3">N° Pedido</th>
                             <th>Obra</th>
                             <th>Materiales</th>
                             <th>Sector</th>
                             <th class="text-center">Estado en Bodega</th>
                             <th>Detalle Bodega</th>
-                            <th class="text-end">Fecha</th>
+                            <th class="text-end pe-3">Fecha</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for sol in despachos %}
                         <tr>
-                            <td><code>#{{ sol.pk }}</code></td>
+                            <td class="ps-3"><code>#{{ sol.pk }}</code></td>
                             <td class="fw-semibold text-white">{{ sol.obra.nombre }}</td>
                             <td class="small">
                                 {% for det in sol.detalles.all %}
@@ -88,13 +102,13 @@
                                 {% endfor %}
                             </td>
                             <td class="small text-secondary">{{ sol.observaciones|default:"-" }}</td>
-                            <td class="text-center">
+                            <td class="text-center text-nowrap">
                                 {% if sol.estado == 'DESPACHADA' %}
-                                    <span class="badge bg-success">Despachada</span>
+                                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Despachada</span>
                                 {% elif sol.estado == 'RECHAZADA' %}
-                                    <span class="badge bg-danger">Rechazada</span>
+                                    <span class="badge bg-danger"><i class="bi bi-x-circle me-1"></i>Rechazada</span>
                                 {% else %}
-                                    <span class="badge bg-warning text-dark">Pendiente</span>
+                                    <span class="badge bg-warning text-dark"><i class="bi bi-hourglass-split me-1"></i>Pendiente</span>
                                 {% endif %}
                             </td>
                             <td class="small">
@@ -113,11 +127,14 @@
                                     <span class="text-secondary">En espera de Bodega</span>
                                 {% endif %}
                             </td>
-                            <td class="text-end text-secondary small">{{ sol.fecha_solicitud|date:"d/m/Y H:i" }}</td>
+                            <td class="text-end pe-3 text-secondary small text-nowrap">{{ sol.fecha_solicitud|date:"d/m/Y H:i" }}</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7" class="text-center text-secondary py-4">No hay pedidos de materiales registrados en Bodega.</td>
+                            <td colspan="7" class="text-center text-secondary py-5">
+                                <i class="bi bi-cart-x fs-2 d-block mb-2 opacity-50"></i>
+                                No hay pedidos de materiales registrados en Bodega.
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -126,4 +143,30 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selArt = document.getElementById('selectArticulo');
+    const inpCant = document.getElementById('inputCantidad');
+    const msgStock = document.getElementById('infoStockMsg');
+
+    if (selArt && inpCant && msgStock) {
+        selArt.addEventListener('change', function () {
+            const opt = selArt.options[selArt.selectedIndex];
+            const stock = opt ? parseFloat(opt.dataset.stock) : NaN;
+            if (!isNaN(stock)) {
+                if (stock <= 0) {
+                    msgStock.innerHTML = '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Sin stock disponible actualmente en bodega (0 unidades).</span>';
+                } else {
+                    msgStock.innerHTML = '<span class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>Disponible en pañol: ' + stock + ' unidades.</span>';
+                }
+            } else {
+                msgStock.innerHTML = '<i class="bi bi-info-circle text-info me-1"></i>Selecciona un material para verificar su disponibilidad inmediata en pañol.';
+            }
+        });
+    }
+});
+</script>
 {% endblock %}

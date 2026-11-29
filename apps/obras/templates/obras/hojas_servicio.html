@@ -5,9 +5,19 @@
 
 {% block content %}
 <div class="container-fluid px-0">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold text-white mb-1">Gestión de Hojas de Servicio en Terreno</h1>
+            <p class="text-secondary mb-0">Registro de labores técnicas y horas hombre imputables al costo de mano de obra de cada proyecto.</p>
+        </div>
+        <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 px-3 py-2">
+            <i class="bi bi-clock-history me-1"></i> Imputación Directa a Obra
+        </span>
+    </div>
+
     {% if messages %}
         {% for message in messages %}
-            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
                 {{ message }}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
@@ -15,41 +25,45 @@
     {% endif %}
 
     <!-- Formulario de Nueva Hoja de Servicio -->
-    <div class="card border-secondary border-opacity-25 mb-4" style="background-color: #1a1d21;">
-        <div class="card-header text-info fw-bold">
+    <div class="card border-info border-opacity-25 mb-4" style="background-color: #1a1d21;">
+        <div class="card-header text-info fw-bold border-secondary border-opacity-25">
             <i class="bi bi-file-earmark-plus me-1"></i> REGISTRAR HOJA DE SERVICIO Y UBICACIÓN EN TERRENO
         </div>
         <div class="card-body">
             <form method="post" class="row g-3">
                 {% csrf_token %}
-                <div class="col-md-5">
-                    <label class="form-label text-secondary small text-uppercase">Obra Asignada</label>
-                    <select name="obra" class="form-select bg-dark text-light border-secondary" required>
+                <div class="col-12 col-md-5">
+                    <label for="selectObra" class="form-label text-light small fw-semibold text-uppercase">Obra Asignada *</label>
+                    <select name="obra" id="selectObra" class="form-select bg-dark text-light border-secondary" required>
                         <option value="">Seleccione obra...</option>
                         {% for ob in obras %}
-                            <option value="{{ ob.id }}">{{ ob.nombre }}</option>
+                            <option value="{{ ob.id }}" data-tarifa="{{ ob.tarifa_hora_mano_obra|default:0 }}" {% if request.GET.obra == ob.id|stringformat:"s" %}selected{% endif %}>
+                                {{ ob.nombre }}
+                            </option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="col-md-7">
-                    <label class="form-label text-secondary small text-uppercase">Sector o Ubicación de Faena</label>
-                    <input type="text" name="sector" placeholder="Ej: Cámara Frigorífica N°2 - Sector Norte" class="form-control bg-dark text-light border-secondary" required>
+                <div class="col-12 col-md-7">
+                    <label for="inputSector" class="form-label text-light small fw-semibold text-uppercase">Sector o Ubicación de Faena *</label>
+                    <input type="text" name="sector" id="inputSector" placeholder="Ej: Cámara Frigorífica N°2 - Sector Norte" class="form-control bg-dark text-light border-secondary" required>
                 </div>
-                <div class="col-md-7">
-                    <label class="form-label text-secondary small text-uppercase">Técnico Responsable</label>
-                    <input type="text" name="tecnico_responsable" maxlength="120" placeholder="Por defecto: tu nombre de usuario" class="form-control bg-dark text-light border-secondary">
+                <div class="col-12 col-md-7">
+                    <label for="inputTecnico" class="form-label text-light small fw-semibold text-uppercase">Técnico Responsable</label>
+                    <input type="text" name="tecnico_responsable" id="inputTecnico" maxlength="120" placeholder="Por defecto: {{ request.user.get_full_name|default:request.user.username }}" class="form-control bg-dark text-light border-secondary">
                 </div>
-                <div class="col-md-5">
-                    <label class="form-label text-secondary small text-uppercase">Horas Hombre Invertidas</label>
-                    <input type="number" name="horas_invertidas" min="0.25" step="0.25" value="1" class="form-control bg-dark text-light border-secondary" required>
-                    <div class="form-text text-secondary">Se valorizan con la tarifa hora de la obra (costo de mano de obra).</div>
+                <div class="col-12 col-md-5">
+                    <label for="inputHoras" class="form-label text-light small fw-semibold text-uppercase">Horas Hombre Invertidas *</label>
+                    <input type="number" name="horas_invertidas" id="inputHoras" min="0.25" step="0.25" value="1" class="form-control bg-dark text-light border-secondary" required>
+                    <div id="previewCostoMO" class="form-text text-secondary">
+                        Se valorizan con la tarifa hora de la obra (costo de mano de obra).
+                    </div>
                 </div>
                 <div class="col-12">
-                    <label class="form-label text-secondary small text-uppercase">Detalle del Trabajo / Servicio Ejecutado</label>
-                    <textarea name="descripcion" rows="2" placeholder="Describe las labores técnicas realizadas en terreno..." class="form-control bg-dark text-light border-secondary" required></textarea>
+                    <label for="txtDescripcion" class="form-label text-light small fw-semibold text-uppercase">Detalle del Trabajo / Servicio Ejecutado *</label>
+                    <textarea name="descripcion" id="txtDescripcion" rows="2" placeholder="Describe las labores técnicas realizadas en terreno..." class="form-control bg-dark text-light border-secondary" required></textarea>
                 </div>
-                <div class="col-12 text-end">
-                    <button type="submit" class="btn btn-primary fw-semibold">
+                <div class="col-12 d-flex justify-content-end pt-2 border-top border-secondary border-opacity-25">
+                    <button type="submit" class="btn btn-primary fw-semibold px-4">
                         <i class="bi bi-save me-1"></i> Guardar Hoja de Servicio
                     </button>
                 </div>
@@ -59,36 +73,45 @@
 
     <!-- Listado de Hojas de Servicio -->
     <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
-        <div class="card-header text-white fw-bold d-flex justify-content-between align-items-center">
-            <span>HOJAS DE SERVICIO REGISTRADAS</span>
-            <span class="badge bg-dark border border-info text-info">{{ hojas.count }} Hojas</span>
+        <div class="card-header text-white fw-bold d-flex justify-content-between align-items-center border-secondary border-opacity-25">
+            <span><i class="bi bi-journal-check text-info me-2"></i>HOJAS DE SERVICIO REGISTRADAS</span>
+            <span class="badge bg-dark border border-info text-info">{{ hojas.count }} Hoja{{ hojas.count|pluralize }}</span>
         </div>
-        <div class="card-body">
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-dark table-hover align-middle mb-0">
                     <thead>
                         <tr class="text-secondary small text-uppercase">
-                            <th>N° Hoja</th>
+                            <th class="ps-3">N° Hoja</th>
                             <th>Obra</th>
                             <th>Técnico</th>
                             <th>Detalle / Registro</th>
                             <th class="text-center">Horas</th>
-                            <th class="text-end">Fecha</th>
+                            <th class="text-end pe-3">Fecha</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for hoja in hojas %}
                         <tr>
-                            <td><code>#{{ hoja.id }}</code></td>
+                            <td class="ps-3"><code>#{{ hoja.id }}</code></td>
                             <td class="fw-semibold text-white">{{ hoja.obra.nombre }}</td>
-                            <td>{{ hoja.tecnico_responsable }}</td>
-                            <td class="small">{{ hoja.descripcion_trabajo }}</td>
-                            <td class="text-center fw-bold text-info">{{ hoja.horas_invertidas|floatformat:"-2" }}</td>
-                            <td class="text-end text-secondary small">{{ hoja.fecha_servicio|date:"d/m/Y" }}</td>
+                            <td class="small text-info">
+                                <i class="bi bi-person-badge me-1"></i>{{ hoja.tecnico_responsable }}
+                            </td>
+                            <td class="small text-light">{{ hoja.descripcion_trabajo }}</td>
+                            <td class="text-center text-nowrap">
+                                <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25 font-monospace">
+                                    {{ hoja.horas_invertidas|floatformat:"-2" }} hrs
+                                </span>
+                            </td>
+                            <td class="text-end pe-3 text-secondary small text-nowrap">{{ hoja.fecha_servicio|date:"d/m/Y" }}</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" class="text-center text-secondary py-4">No hay hojas de servicio registradas para tus obras.</td>
+                            <td colspan="6" class="text-center text-secondary py-5">
+                                <i class="bi bi-file-earmark-x fs-2 d-block mb-2 opacity-50"></i>
+                                No hay hojas de servicio registradas para tus obras.
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -97,4 +120,34 @@
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const selObra = document.getElementById('selectObra');
+    const inpHoras = document.getElementById('inputHoras');
+    const lblPreview = document.getElementById('previewCostoMO');
+
+    function actualizarEstimacion() {
+        if (!selObra || !inpHoras || !lblPreview) return;
+        const opt = selObra.options[selObra.selectedIndex];
+        const tarifa = opt ? parseFloat(opt.dataset.tarifa) : 0;
+        const horas = parseFloat(inpHoras.value) || 0;
+
+        if (tarifa > 0 && horas > 0) {
+            const total = Math.round(tarifa * horas);
+            lblPreview.innerHTML = '<span class="text-info fw-semibold"><i class="bi bi-calculator me-1"></i>Impacto estimado en costo de obra: $' + total.toLocaleString('es-CL') + ' (' + horas + ' h × $' + Math.round(tarifa).toLocaleString('es-CL') + '/h)</span>';
+        } else {
+            lblPreview.textContent = 'Se valorizan con la tarifa hora de la obra (costo de mano de obra).';
+        }
+    }
+
+    if (selObra && inpHoras) {
+        selObra.addEventListener('change', actualizarEstimacion);
+        inpHoras.addEventListener('input', actualizarEstimacion);
+        actualizarEstimacion();
+    }
+});
+</script>
 {% endblock %}

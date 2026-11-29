@@ -191,6 +191,11 @@
                 </a>
             </li>
             <li class="nav-item">
+                <a href="{% url 'auditoria:lista_cardex' %}" class="nav-link text-white {% if request.resolver_match.url_name == 'lista_cardex' %}active bg-primary fw-semibold{% endif %}">
+                    <i class="bi bi-journal-bookmark-fill me-2"></i> Cardex de Bodega
+                </a>
+            </li>
+            <li class="nav-item">
                 <a href="{% url 'core:aprobacion_inventarios' %}" class="nav-link {% if seccion_activa == 'aprobaciones' %}active{% else %}text-light{% endif %}">
                     <i class="bi bi-clipboard2-check me-2"></i> Aprobar Inventarios
                 </a>
