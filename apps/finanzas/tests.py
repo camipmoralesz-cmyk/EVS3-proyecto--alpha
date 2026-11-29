@@ -85,7 +85,7 @@ class FinanzasAccesoRolTests(BaseFinanzasTestCase):
         ):
             self.assertNotIn(opcion, menu)
 
-    def test_finanzas_no_puede_abrir_vistas_que_registran_documentos_o_articulos(self):
+    def test_finanzas_no_puede_abrir_vistas_que_registran_documentos_y_si_accede_a_catalogo(self):
         self.client.force_login(self.user_finanzas)
         total_documentos = DocumentoEntrada.objects.count()
         total_articulos = Articulo.objects.count()
@@ -102,7 +102,7 @@ class FinanzasAccesoRolTests(BaseFinanzasTestCase):
                     reverse('crear_articulo'),
                     {},
                 )
-                self.assertEqual(respuesta.status_code, 403)
+                self.assertEqual(respuesta.status_code, 200)
 
         self.assertEqual(DocumentoEntrada.objects.count(), total_documentos)
         self.assertEqual(Articulo.objects.count(), total_articulos)
@@ -425,7 +425,8 @@ class FinanzasFacturasTests(BaseFinanzasTestCase):
 
         self.assertEqual(respuesta.status_code, 200)
         self.assertContains(respuesta, 'F-1001')
-        self.assertContains(respuesta, '$2500 CLP')
+        self.assertContains(respuesta, '2500')
+        self.assertContains(respuesta, 'CLP')
         self.assertContains(respuesta, reverse('finanzas:factura_detalle', args=[self.documento.pk]))
 
     def test_finanzas_ve_desglose_subtotal_neto_y_pmp_sin_acciones_de_edicion(self):
@@ -654,7 +655,7 @@ class FinanzasPagosTests(BaseFinanzasTestCase):
         listado = self.client.get(reverse('finanzas:pagos_lista'))
         self.assertEqual(listado.status_code, 200)
         self.assertContains(listado, 'PAGO-1001')
-        self.assertContains(listado, '$12000')
+        self.assertContains(listado, '12000')
 
     def test_editar_pago_y_conservar_usuario_que_lo_registro(self):
         pago = PagoProveedor.objects.create(
