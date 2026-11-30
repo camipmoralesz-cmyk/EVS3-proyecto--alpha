@@ -17,11 +17,6 @@
             {% if not puede_anular %}
             <span class="badge bg-secondary"><i class="bi bi-eye me-1"></i>Modo solo lectura</span>
             {% endif %}
-            {% if rol_panel != 'consulta' and rol_panel != 'auditor' %}
-            <a href="{% url 'inventario_stock' %}" class="btn btn-outline-info btn-sm fw-semibold">
-                <i class="bi bi-boxes me-1"></i> Stock en Tiempo Real
-            </a>
-            {% endif %}
             <a href="{% url 'auditoria:exportar_cardex_excel' %}?{{ request.GET.urlencode }}" class="btn btn-success btn-sm fw-semibold">
                 <i class="bi bi-file-earmark-excel me-1"></i> Exportar Excel
             </a>
@@ -131,7 +126,7 @@
         </div>
     </div>
 
-    <!-- Tabla del Cardex -->
+    <!-- Tabla del Kardex -->
     <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -196,7 +191,7 @@
                             <tr>
                                 <td colspan="10" class="text-center py-5 text-secondary">
                                     <i class="bi bi-journal-x fs-2 d-block mb-2 opacity-50"></i>
-                                    No hay movimientos registrados en el Cardex con los filtros seleccionados.
+                                    No hay movimientos registrados en el Kardex con los filtros seleccionados.
                                 </td>
                             </tr>
                         {% endfor %}
