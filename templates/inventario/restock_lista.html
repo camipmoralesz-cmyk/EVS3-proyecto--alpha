@@ -9,7 +9,7 @@
             <h3 class="fw-bold text-white mb-1"><i class="bi bi-arrow-repeat text-primary me-2"></i>Órdenes de restock</h3>
             <p class="text-secondary small mb-0">
                 Bodega solicita la reposición, Finanzas aprueba el presupuesto y el Técnico (o Bodega) revisa el material recibido
-                antes de ingresarlo al stock. El ingreso queda en el Cardex y actualiza el último costo y el PMP.
+                antes de ingresarlo al stock. El ingreso queda en el Kardex y actualiza el último costo y el PMP.
             </p>
         </div>
         {% if 'gerencia' in mis_roles and 'bodega' not in mis_roles %}
@@ -79,8 +79,10 @@
                             <th>Artículo</th>
                             <th>Proveedor</th>
                             <th class="text-end">Cantidad</th>
+                            {% if rol_panel != 'tecnico' %}
                             <th class="text-end">Costo unit.</th>
                             <th class="text-end">Monto</th>
+                            {% endif %}
                             <th>Trazabilidad</th>
                             <th class="pe-3" style="min-width: 260px;">Acción</th>
                         </tr>
@@ -95,8 +97,10 @@
                             </td>
                             <td class="small">{{ o.proveedor.razon_social|default:"—" }}</td>
                             <td class="text-end fw-bold font-monospace text-nowrap">{{ o.cantidad|floatformat:"-2" }}</td>
+                            {% if rol_panel != 'tecnico' %}
                             <td class="text-end font-monospace text-nowrap">$<span class="fmt-clp">{{ o.costo_unitario|floatformat:0 }}</span></td>
                             <td class="text-end fw-bold font-monospace text-info text-nowrap">$<span class="fmt-clp">{{ o.monto_total|floatformat:0 }}</span></td>
+                            {% endif %}
                             <td class="small">
                                 <div><span class="text-secondary">Solicitó:</span> <span class="text-white">{{ o.solicitado_por.username }}</span> · <span class="text-secondary">{{ o.fecha_solicitud|date:"d/m/Y H:i" }}</span></div>
                                 {% if o.aprobado_por %}
@@ -138,7 +142,7 @@
                             </td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="8" class="text-center text-secondary py-3 small">Sin órdenes en esta etapa.</td></tr>
+                        <tr><td colspan="{% if rol_panel != 'tecnico' %}8{% else %}6{% endif %}" class="text-center text-secondary py-3 small">Sin órdenes en esta etapa.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>

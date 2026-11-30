@@ -94,7 +94,9 @@
                             <th>Artículo</th>
                             <th>Tipo</th>
                             <th class="text-center">Cantidad</th>
+                            {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
                             <th class="text-end">Costo Unit. ($)</th>
+                            {% endif %}
                             <th class="pe-3">Referencia</th>
                         </tr>
                     </thead>
@@ -110,12 +112,14 @@
                                 </span>
                             </td>
                             <td class="text-center fw-bold font-monospace">{{ mov.cantidad|floatformat:"-2" }}</td>
+                            {% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}
                             <td class="text-end font-monospace text-nowrap">$<span class="fmt-clp">{{ mov.costo_unitario|floatformat:0 }}</span></td>
+                            {% endif %}
                             <td class="pe-3 small text-secondary">{{ mov.referencia|default:"-" }}</td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="7" class="text-center text-secondary py-5">
+                            <td colspan="{% if rol_panel == 'finanzas' or rol_panel == 'gerencia' %}7{% else %}6{% endif %}" class="text-center text-secondary py-5">
                                 <i class="bi bi-journal-x fs-2 d-block mb-2 opacity-50"></i>
                                 Aún no hay movimientos de bodega asociados a obras.
                             </td>

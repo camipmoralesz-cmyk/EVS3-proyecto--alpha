@@ -45,5 +45,5 @@ class TieneRolTests(TestCase):
         respuesta = self.client.get(reverse('usuarios:login_por_rol'))
         self.assertRedirects(respuesta, reverse('auditoria:lista_cardex'))
         html = self.client.get(reverse('auditoria:lista_cardex')).content.decode()
-        self.assertIn('Consultas Globales y Auditoría', html)
+        self.assertIn('Auditoría y Fiscalización', html)
         self.assertIn(f'href="{reverse("auditoria:logs_acceso")}"', html)

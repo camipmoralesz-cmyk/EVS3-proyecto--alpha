@@ -22,7 +22,7 @@
 <p class="text-secondary small">
     Recorra la bodega, marque cada artículo revisado y anote el stock físico contado.
     {% if puede_registrar %}
-    Al registrar, las diferencias de los artículos revisados se regularizan en el Cardex como ajustes de inventario físico.
+    Al registrar, las diferencias de los artículos revisados se regularizan en el Kardex como ajustes de inventario físico.
     {% else %}
     Vista de consulta: solo Bodega puede registrar el checklist y ajustar el stock.
     {% endif %}
@@ -43,9 +43,11 @@
                     {% for cat in categorias %}<option value="{{ cat.nombre }}">{{ cat.nombre }}</option>{% endfor %}
                 </select>
             </div>
+            {% if puede_registrar %}
             <button type="button" id="btnMarcarTodos" class="btn btn-sm btn-outline-info">
                 <i class="bi bi-check2-all me-1"></i> Marcar todos como verificados
             </button>
+            {% endif %}
         </div>
     </div>
 
@@ -55,13 +57,13 @@
                 <table class="table table-hover align-middle mb-0" id="tablaChecklist">
                     <thead class="small text-uppercase">
                         <tr>
-                            <th class="text-center">Revisado</th>
+                            {% if puede_registrar %}<th class="text-center">Revisado</th>{% endif %}
                             <th>Código</th>
                             <th>Artículo</th>
                             <th>Categoría</th>
                             <th>Ubicación</th>
                             <th class="text-center">Stock Sistema</th>
-                            <th class="text-center" style="width: 150px;">Stock Físico Contado</th>
+                            {% if puede_registrar %}<th class="text-center" style="width: 150px;">Stock Físico Contado</th>{% endif %}
                             <th class="text-center">Diferencia</th>
                             <th class="text-center">Estado</th>
                         </tr>
@@ -70,33 +72,39 @@
                         {% for art in articulos %}
                         <tr class="fila-articulo" data-categoria="{{ art.categoria.nombre }}"
                             data-texto="{{ art.codigo_interno|lower }} {{ art.nombre|lower }} {{ art.ubicacion_bodega|lower }}">
+                            {% if puede_registrar %}
                             <td class="text-center">
                                 <input type="checkbox" class="form-check-input chk-revisado" name="revisado" value="{{ art.pk }}" aria-label="Revisado {{ art.nombre }}">
                             </td>
+                            {% endif %}
                             <td><code>{{ art.codigo_interno }}</code></td>
                             <td class="fw-semibold">{{ art.nombre }}</td>
                             <td class="small">{{ art.categoria.nombre }}</td>
                             <td class="small">{{ art.ubicacion_bodega }}</td>
                             <td class="text-center stock-sistema" data-valor="{{ art.stock_actual|stringformat:'s' }}">{{ art.stock_actual }}</td>
+                            {% if puede_registrar %}
                             <td>
                                 <input type="number" step="0.01" min="0" name="contado_{{ art.pk }}" value="{{ art.stock_actual|stringformat:'s' }}"
                                        class="form-control form-control-sm text-center inp-contado">
                             </td>
+                            {% endif %}
                             <td class="text-center fw-bold cell-diferencia">0</td>
                             <td class="text-center cell-estado"><span class="badge bg-success">Cuadrado</span></td>
                         </tr>
                         {% empty %}
-                        <tr><td colspan="9" class="text-center text-secondary py-4">No hay artículos activos en bodega.</td></tr>
+                        <tr><td colspan="{% if puede_registrar %}9{% else %}7{% endif %}" class="text-center text-secondary py-4">No hay artículos activos en bodega.</td></tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
         </div>
+        {% if puede_registrar %}
         <div class="card-footer small text-secondary d-flex flex-wrap gap-3">
             <span>Revisados: <strong id="lblRevisados">0</strong> / {{ articulos|length }}</span>
             <span>Faltantes: <strong id="lblFaltantes" class="text-danger">0</strong></span>
             <span>Sobrantes: <strong id="lblSobrantes" class="text-warning">0</strong></span>
         </div>
+        {% endif %}
     </div>
 
     {% if puede_registrar %}
@@ -119,19 +127,27 @@
     <div class="card-header fw-semibold">Últimos checklists generales registrados</div>
     <div class="card-body p-0">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th>N°</th><th>Cierre</th><th>Responsable</th><th class="text-end">Valorización dif.</th><th></th></tr></thead>
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Cierre</th>
+                    <th>Responsable</th>
+                    {% if rol_panel != 'tecnico' %}<th class="text-end">Valorización dif.</th>{% endif %}
+                    <th></th>
+                </tr>
+            </thead>
             <tbody>
                 {% for c in checklists %}
                 <tr>
                     <td class="fw-bold">#{{ c.pk }}</td>
                     <td class="small">{{ c.fecha_cierre|date:"d/m/Y H:i"|default:"—" }}</td>
                     <td class="small">{{ c.cerrada_por.username|default:"—" }}</td>
-                    <td class="text-end">${{ c.valor_diferencia_total }}</td>
+                    {% if rol_panel != 'tecnico' %}<td class="text-end">${{ c.valor_diferencia_total }}</td>{% endif %}
                     <td class="text-end">
                         {% if 'bodega' in mis_roles %}<a class="btn btn-sm btn-outline-info" href="{% url 'detalle_sesion_inventario' c.pk %}">Ver</a>{% endif %}
                     </td>
                 </tr>
-                {% empty %}<tr><td colspan="5" class="text-center text-secondary py-4">Aún no hay checklists generales.</td></tr>{% endfor %}
+                {% empty %}<tr><td colspan="{% if rol_panel != 'tecnico' %}5{% else %}4{% endif %}" class="text-center text-secondary py-4">Aún no hay checklists generales.</td></tr>{% endfor %}
             </tbody>
         </table>
     </div>
@@ -147,7 +163,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function recalcularFila(fila) {
         const sistema = parseFloat(fila.querySelector('.stock-sistema').dataset.valor) || 0;
-        const valor = fila.querySelector('.inp-contado').value;
+        const inpContado = fila.querySelector('.inp-contado');
+        const valor = inpContado ? inpContado.value : '';
         const contado = valor === '' ? sistema : (parseFloat(valor) || 0);
         const dif = Math.round((contado - sistema) * 100) / 100;
         const celda = fila.querySelector('.cell-diferencia');
@@ -161,8 +178,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function recalcularResumen() {
-        const revisadas = filas.filter(f => f.querySelector('.chk-revisado').checked);
-        document.getElementById('lblRevisados').textContent = revisadas.length;
+        const lblRevisados = document.getElementById('lblRevisados');
+        if (!lblRevisados) return;
+        const revisadas = filas.filter(f => f.querySelector('.chk-revisado') && f.querySelector('.chk-revisado').checked);
+        lblRevisados.textContent = revisadas.length;
         document.getElementById('lblFaltantes').textContent = revisadas.filter(f => parseFloat(f.dataset.diferencia) < 0).length;
         document.getElementById('lblSobrantes').textContent = revisadas.filter(f => parseFloat(f.dataset.diferencia) > 0).length;
     }
@@ -178,22 +197,32 @@ document.addEventListener('DOMContentLoaded', function () {
 
     filas.forEach(fila => {
         recalcularFila(fila);
-        fila.querySelector('.inp-contado').addEventListener('input', () => {
-            recalcularFila(fila);
-            // Anotar un conteo implica que el artículo fue revisado
-            fila.querySelector('.chk-revisado').checked = true;
-            recalcularResumen();
-        });
-        fila.querySelector('.chk-revisado').addEventListener('change', recalcularResumen);
+        const inpContado = fila.querySelector('.inp-contado');
+        const chkRevisado = fila.querySelector('.chk-revisado');
+        if (inpContado) {
+            inpContado.addEventListener('input', () => {
+                recalcularFila(fila);
+                if (chkRevisado) chkRevisado.checked = true;
+                recalcularResumen();
+            });
+        }
+        if (chkRevisado) {
+            chkRevisado.addEventListener('change', recalcularResumen);
+        }
     });
     buscar.addEventListener('input', aplicarFiltros);
     filtro.addEventListener('change', aplicarFiltros);
 
-    document.getElementById('btnMarcarTodos').addEventListener('click', () => {
-        // Solo marca los visibles, para poder revisar por categoría o búsqueda
-        filas.filter(f => !f.hidden).forEach(f => { f.querySelector('.chk-revisado').checked = true; });
-        recalcularResumen();
-    });
+    const btnMarcarTodos = document.getElementById('btnMarcarTodos');
+    if (btnMarcarTodos) {
+        btnMarcarTodos.addEventListener('click', () => {
+            filas.filter(f => !f.hidden).forEach(f => {
+                const chk = f.querySelector('.chk-revisado');
+                if (chk) chk.checked = true;
+            });
+            recalcularResumen();
+        });
+    }
 
     const form = document.getElementById('formChecklist');
     const btn = document.getElementById('btnRegistrar');

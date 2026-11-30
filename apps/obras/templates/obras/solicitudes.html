@@ -24,6 +24,7 @@
         {% endfor %}
     {% endif %}
 
+    {% if rol_panel != 'gerencia' %}
     <!-- Formulario de Nueva Solicitud -->
     <div class="card border-info border-opacity-25 mb-4" style="background-color: #1a1d21;">
         <div class="card-header text-info fw-bold border-secondary border-opacity-25">
@@ -70,6 +71,7 @@
             </form>
         </div>
     </div>
+    {% endif %}
 
     <!-- Pedidos en Bodega con su estado real -->
     <div class="card border-secondary border-opacity-25" style="background-color: #1a1d21;">

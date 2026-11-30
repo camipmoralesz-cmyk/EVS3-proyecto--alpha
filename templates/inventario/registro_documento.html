@@ -56,7 +56,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-1">
                         <label for="proveedor" class="form-label fw-bold mb-0">Proveedor *</label>
                         {% if request.user|es_finanzas %}
-                        <a href="{% url 'crear_entidad' %}" class="btn btn-link btn-sm p-0 text-decoration-none">
+                        <a href="{% if modo_finanzas %}{% url 'finanzas:entidad_crear' %}{% else %}{% url 'crear_entidad' %}{% endif %}" class="btn btn-link btn-sm p-0 text-decoration-none">
                             <i class="bi bi-plus-circle me-1"></i>Crear ficha de proveedor
                         </a>
                         {% endif %}

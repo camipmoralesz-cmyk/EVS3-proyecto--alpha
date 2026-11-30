@@ -98,8 +98,13 @@ def navegacion(request):
     if not user.is_authenticated:
         return {'mis_roles': set(), 'rol_panel': '', 'seccion_activa': ''}
 
+    rol_panel = rol_activo(user, request.session.get('rol_activo')) or ''
+
     if user.is_superuser:
-        roles = {r['id'] for r in ROLES}
+        if rol_panel == 'gerencia':
+            roles = {'gerencia'}
+        else:
+            roles = {r['id'] for r in ROLES}
     else:
         roles = set()
         for nombre_grupo in user.groups.values_list('name', flat=True):
@@ -113,7 +118,5 @@ def navegacion(request):
             (match.app_name, match.url_name),
             SECCIONES.get(match.url_name, ''),
         )
-
-    rol_panel = rol_activo(user, request.session.get('rol_activo')) or ''
 
     return {'mis_roles': roles, 'rol_panel': rol_panel, 'seccion_activa': seccion}

@@ -57,7 +57,7 @@
                             <a href="{% url 'detalle_documento' doc.id %}" class="btn btn-sm btn-outline-primary" title="Ver detalle">
                                 <i class="bi bi-eye-fill"></i> Detalle
                             </a>
-                            {% if doc.estado == 'BORRADOR' %}
+                            {% if doc.estado == 'BORRADOR' and rol_panel == 'bodega' %}
                             <form method="post" action="{% url 'confirmar_borrador' doc.id %}" class="d-inline">
                                 {% csrf_token %}
                                 <button type="submit" class="btn btn-sm btn-success">
@@ -82,4 +82,3 @@
     </div>
 </div>
 {% endblock %}
-
